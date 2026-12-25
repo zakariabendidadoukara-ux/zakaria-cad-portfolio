@@ -4,7 +4,6 @@ import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { ModelKind } from "@/data/projects";
 import type { CameraPreset } from "./WireframeStrip";
 
@@ -53,22 +52,79 @@ const CAMERA_PRESETS: Record<CameraPreset, { pos: [number, number, number]; targ
   side: { pos: [6.7, 1.8, 0], target: [0, 1.35, 0] },
 };
 
+function createKeyShotEnvScene() {
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x0b0e13);
+
+  const addPanel = (
+    w: number,
+    h: number,
+    color: number,
+    intensity: number,
+    pos: [number, number, number],
+    lookAt: [number, number, number] = [0, 0, 0]
+  ) => {
+    const mat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(color).multiplyScalar(intensity),
+      side: THREE.DoubleSide,
+    });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    mesh.position.set(...pos);
+    mesh.lookAt(...lookAt);
+    envScene.add(mesh);
+  };
+
+  // Overhead KeyShot diffuser softbox
+  addPanel(10, 3.6, 0xf8fafc, 2.2, [0, 6.5, 1.0]);
+  // Directional right-front key panel
+  addPanel(3.4, 6.8, 0xffffff, 2.8, [5.8, 2.8, 4.8]);
+  // Left-rear titanium rim strip
+  addPanel(2.8, 7.6, 0xdce8f8, 3.4, [-5.6, 3.2, -3.8]);
+  // Warm right-rear rim accent strip
+  addPanel(2.4, 5.8, 0xf0a875, 2.2, [4.6, 2.2, -4.6]);
+  // Subtle lower bounce strip
+  addPanel(7, 2.5, 0x4a5568, 0.75, [0, -3.6, 2.0]);
+
+  return envScene;
+}
+
+function createContactShadowTexture() {
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  const g = ctx.createRadialGradient(size / 2, size / 2, 10, size / 2, size / 2, size / 2);
+  g.addColorStop(0, "rgba(0, 0, 0, 0.72)");
+  g.addColorStop(0.45, "rgba(0, 0, 0, 0.34)");
+  g.addColorStop(1, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  return tex;
+}
+
 function makePBRMaterials() {
   return {
     darkAnodized: new THREE.MeshStandardMaterial({
-      color: 0x22262e,
-      metalness: 0.72,
-      roughness: 0.36,
+      color: 0x262c36,
+      metalness: 0.85,
+      roughness: 0.35,
+      envMapIntensity: 1.25,
     }),
     brushedSteel: new THREE.MeshStandardMaterial({
-      color: 0xcad2dc,
-      metalness: 0.85,
-      roughness: 0.26,
+      color: 0xd2d8e0,
+      metalness: 0.95,
+      roughness: 0.2,
+      envMapIntensity: 1.45,
     }),
     machinedAlu: new THREE.MeshStandardMaterial({
-      color: 0x8e99a8,
-      metalness: 0.8,
-      roughness: 0.32,
+      color: 0xa4aeb9,
+      metalness: 0.88,
+      roughness: 0.26,
+      envMapIntensity: 1.3,
     }),
     cobaltMotor: new THREE.MeshStandardMaterial({
       color: 0x2563eb,
@@ -76,9 +132,10 @@ function makePBRMaterials() {
       roughness: 0.3,
     }),
     signalOrange: new THREE.MeshStandardMaterial({
-      color: 0xd4824e,
-      metalness: 0.92,
-      roughness: 0.22,
+      color: 0xdc834b,
+      metalness: 0.95,
+      roughness: 0.2,
+      envMapIntensity: 1.5,
     }),
     rubberBlack: new THREE.MeshStandardMaterial({
       color: 0x1a1d24,
@@ -87,13 +144,13 @@ function makePBRMaterials() {
     }),
     cabinetGray: new THREE.MeshStandardMaterial({
       color: 0x9aa4b2,
-      metalness: 0.45,
-      roughness: 0.38,
+      metalness: 0.55,
+      roughness: 0.36,
     }),
     galvanized: new THREE.MeshStandardMaterial({
-      color: 0xd0d7e0,
-      metalness: 0.82,
-      roughness: 0.28,
+      color: 0xd2d8e0,
+      metalness: 0.9,
+      roughness: 0.24,
     }),
   };
 }
@@ -591,8 +648,16 @@ export function CadThreeViewport({
 
     const scene = new THREE.Scene();
     const pmrem = new THREE.PMREMGenerator(renderer);
-    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    const envScene = createKeyShotEnvScene();
+    const envTex = pmrem.fromScene(envScene, 0.03).texture;
     scene.environment = envTex;
+    envScene.traverse((obj) => {
+      if ((obj as THREE.Mesh).isMesh) {
+        const m = obj as THREE.Mesh;
+        m.geometry.dispose();
+        (m.material as THREE.Material).dispose();
+      }
+    });
 
     const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
     const initialPreset = CAMERA_PRESETS[stateRef.current.cameraPreset];
@@ -612,26 +677,42 @@ export function CadThreeViewport({
     };
     controls.addEventListener("start", onStartInteract);
 
-    // Dark Matte Architectural Studio Lighting
-    const ambient = new THREE.AmbientLight(0xf5f5f5, 0.32);
-    scene.add(ambient);
+    // KeyShot Studio Directional Key + Rim + Hemisphere Lighting
+    const hemi = new THREE.HemisphereLight(0xdce6f5, 0x141820, 0.55);
+    scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
-    keyLight.position.set(5, 8, 6);
+    const keyLight = new THREE.DirectionalLight(0xf8fafc, 2.2);
+    keyLight.position.set(5.5, 7.5, 5.0);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xd4824e, 1.55);
-    rimLight.position.set(-6, 4, -5);
+    const rimLight = new THREE.DirectionalLight(0xdce8f8, 2.5);
+    rimLight.position.set(-5.5, 4.2, -4.5);
     scene.add(rimLight);
 
-    const fillLight = new THREE.DirectionalLight(0x94a3b8, 0.9);
-    fillLight.position.set(4, 2, -6);
-    scene.add(fillLight);
+    const warmRim = new THREE.DirectionalLight(0xe8a87c, 1.45);
+    warmRim.position.set(4.2, 2.5, -5.0);
+    scene.add(warmRim);
 
-    // Subtle Dark Matte Technical Grid
-    const grid = new THREE.GridHelper(10, 20, 0x26262c, 0x16161a);
+    // Subtle Obsidian Technical Grid + Soft Contact Shadow Plane
+    const grid = new THREE.GridHelper(10, 20, 0x242833, 0x14171f);
     grid.position.y = 0;
     scene.add(grid);
+
+    const shadowTex = createContactShadowTexture();
+    const shadowMat = shadowTex
+      ? new THREE.MeshBasicMaterial({
+          map: shadowTex,
+          transparent: true,
+          depthWrite: false,
+        })
+      : null;
+    const shadowGeo = shadowMat ? new THREE.PlaneGeometry(5.2, 5.2) : null;
+    if (shadowGeo && shadowMat) {
+      const shadowPlane = new THREE.Mesh(shadowGeo, shadowMat);
+      shadowPlane.rotation.x = -Math.PI / 2;
+      shadowPlane.position.y = 0.002;
+      scene.add(shadowPlane);
+    }
 
     const mats = makePBRMaterials();
     const matList = Object.values(mats);
@@ -720,11 +801,12 @@ export function CadThreeViewport({
           const maxDim = Math.max(size.x, size.y, size.z, 0.001);
           const scale = 3.25 / maxDim;
 
-          // Brushed titanium gunmetal steel on dark matte stage
+          // Brushed steel PBR finish matching KeyShot studio stage
           const stlMaterial = new THREE.MeshStandardMaterial({
-            color: 0x9aa4b2,
-            metalness: 0.88,
-            roughness: 0.24,
+            color: 0xcad2dc,
+            metalness: 0.95,
+            roughness: 0.2,
+            envMapIntensity: 1.45,
           });
           stlMat = stlMaterial;
           const mesh = new THREE.Mesh(geometry, stlMaterial);
@@ -873,6 +955,9 @@ export function CadThreeViewport({
       xrayMat.dispose();
       highlightMat.dispose();
       feaMat.dispose();
+      shadowTex?.dispose();
+      shadowMat?.dispose();
+      shadowGeo?.dispose();
       if (stlMat) stlMat.dispose();
       if (stlMesh) stlMesh.geometry.dispose();
       renderer.dispose();

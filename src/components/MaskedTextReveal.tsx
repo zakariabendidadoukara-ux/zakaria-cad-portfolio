@@ -26,8 +26,8 @@ export function MaskedTextReveal({
   as: Tag = "h2",
   immediate = false,
   delay = 0,
-  stagger = 0.08,
-  duration = 0.95,
+  stagger = 0.085,
+  duration = 0.9,
 }: MaskedTextRevealProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const linesKey = lines.join("|");
@@ -57,7 +57,7 @@ export function MaskedTextReveal({
             delay,
             stagger,
             ease: "power4.out",
-            clearProps: "transform",
+            clearProps: "transform,opacity",
           }
         );
       } else {
@@ -71,7 +71,7 @@ export function MaskedTextReveal({
             delay,
             stagger,
             ease: "power4.out",
-            clearProps: "transform",
+            clearProps: "transform,opacity",
             scrollTrigger: {
               trigger: el,
               start: "top 88%",

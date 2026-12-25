@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
-import { motion } from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   Check,
   Copy,
@@ -16,13 +17,58 @@ import { CONTACT } from "@/data/i18n";
 import { useLanguage } from "./LanguageContext";
 import { MaskedTextReveal } from "./MaskedTextReveal";
 
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
+
 export function ContactSection() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const sectionRef = useRef<HTMLElement | null>(null);
   const [copied, setCopied] = useState(false);
   const [name, setName] = useState("");
   const [org, setOrg] = useState("");
   const [inquiryType, setInquiryType] = useState(0);
   const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    const root = sectionRef.current;
+    if (!root) return;
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const groups = root.querySelectorAll<HTMLElement>("[data-stagger-group]");
+    if (prefersReduced) {
+      groups.forEach((g) => {
+        gsap.set(g.querySelectorAll("[data-stagger-item]"), { opacity: 1, y: 0 });
+      });
+      return;
+    }
+
+    const ctx = gsap.context(() => {
+      groups.forEach((group) => {
+        const items = group.querySelectorAll<HTMLElement>("[data-stagger-item]");
+        if (items.length === 0) return;
+        gsap.fromTo(
+          items,
+          { y: 26, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.8,
+            stagger: 0.08,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: group,
+              start: "top 86%",
+              once: true,
+            },
+          }
+        );
+      });
+    }, root);
+
+    return () => ctx.revert();
+  }, [lang]);
 
   const handleCopyEmail = async () => {
     try {
@@ -56,10 +102,17 @@ export function ContactSection() {
   )}`;
 
   return (
-    <section id="contact" className="relative bg-[#08090C] py-28 sm:py-36">
+    <section
+      id="contact"
+      ref={sectionRef}
+      className="relative bg-[#08090C] py-28 sm:py-36"
+    >
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl border-b border-[#1A1D24] pb-12">
-          <p className="mb-4 font-mono text-[11px] font-medium tracking-[0.18em] text-[#D4824E] uppercase">
+        <div data-stagger-group className="max-w-3xl border-b border-[#1A1D24] pb-12">
+          <p
+            data-stagger-item
+            className="mb-4 font-mono text-[11px] font-medium tracking-[0.18em] text-[#D4824E] uppercase"
+          >
             {t.contact.eyebrow}
           </p>
           <MaskedTextReveal
@@ -67,20 +120,17 @@ export function ContactSection() {
             lines={[t.contact.title]}
             className="font-display text-[clamp(2.2rem,5vw,4.2rem)] font-bold leading-[0.92] tracking-[-0.04em] text-[#F5F5F5]"
           />
-          <p className="mt-6 max-w-2xl text-sm leading-relaxed text-[#8A8F9B] sm:text-[15px]">
+          <p
+            data-stagger-item
+            className="mt-6 max-w-2xl text-sm leading-relaxed text-[#8A8F9B] sm:text-[15px]"
+          >
             {t.contact.subtitle}
           </p>
         </div>
 
-        <div className="mt-14 grid gap-6 lg:grid-cols-12 lg:gap-8">
+        <div data-stagger-group className="mt-14 grid gap-6 lg:grid-cols-12 lg:gap-8">
           {/* Left: Direct contact cells */}
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.45 }}
-            className="space-y-3 lg:col-span-5"
-          >
+          <div data-stagger-item className="space-y-3 lg:col-span-5">
             <a
               href={CONTACT.whatsappHref}
               target="_blank"
@@ -189,14 +239,11 @@ export function ContactSection() {
                 </div>
               </div>
             </div>
-          </motion.div>
+          </div>
 
           {/* Right: Inquiry Composer */}
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.45, delay: 0.08 }}
+          <div
+            data-stagger-item
             className="cad-corner-ticks rounded-[2px] border border-[#1A1D24] bg-[#0D0F14] p-6 sm:p-8 lg:col-span-7"
           >
             <div className="mb-6 flex items-center justify-between border-b border-[#1A1D24] pb-4">
@@ -291,7 +338,7 @@ export function ContactSection() {
                 <span>{t.contact.form.sendEmail}</span>
               </a>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

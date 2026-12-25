@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
-import { motion } from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight, FileText } from "lucide-react";
 import {
   CAD_PROJECTS,
@@ -13,6 +14,10 @@ import { MaskedTextReveal } from "./MaskedTextReveal";
 import { CursorPreview } from "./CursorPreview";
 import { CadCompareSlider } from "./CadCompareSlider";
 import { ProjectModal } from "./ProjectModal";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 type FilterValue = "all" | ProjectCategory;
 
@@ -29,6 +34,7 @@ const EDITORIAL_SPANS = [
 
 export function ProjectsSection({ onLoadInStudio }: ProjectsSectionProps) {
   const { lang, t } = useLanguage();
+  const sectionRef = useRef<HTMLElement | null>(null);
   const [filter, setFilter] = useState<FilterValue>("all");
   const [selected, setSelected] = useState<CadProject | null>(null);
   const [hovered, setHovered] = useState<CadProject | null>(null);
@@ -45,9 +51,77 @@ export function ProjectsSection({ onLoadInStudio }: ProjectsSectionProps) {
       ? CAD_PROJECTS
       : CAD_PROJECTS.filter((p) => p.category === filter);
 
+  useEffect(() => {
+    const root = sectionRef.current;
+    if (!root) return;
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const rows = root.querySelectorAll<HTMLElement>("[data-project-row]");
+    const headerItems = root.querySelectorAll<HTMLElement>("[data-projects-header-stagger]");
+
+    if (prefersReduced) {
+      gsap.set(headerItems, { opacity: 1, y: 0 });
+      rows.forEach((row) => {
+        gsap.set(row.querySelectorAll("[data-project-stagger]"), { opacity: 1, y: 0 });
+      });
+      return;
+    }
+
+    const ctx = gsap.context(() => {
+      if (headerItems.length > 0) {
+        gsap.fromTo(
+          headerItems,
+          { y: 20, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.75,
+            stagger: 0.08,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: root,
+              start: "top 86%",
+              once: true,
+            },
+          }
+        );
+      }
+
+      rows.forEach((row) => {
+        const items = row.querySelectorAll<HTMLElement>("[data-project-stagger]");
+        if (items.length === 0) return;
+        gsap.fromTo(
+          items,
+          { y: 28, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.8,
+            stagger: 0.075,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: row,
+              start: "top 88%",
+              once: true,
+            },
+          }
+        );
+      });
+    }, root);
+
+    const raf = requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => {
+      cancelAnimationFrame(raf);
+      ctx.revert();
+    };
+  }, [filter, lang]);
+
   return (
     <section
       id="projects"
+      ref={sectionRef}
       className="relative border-b border-[#1A1D24] bg-[#08090C] py-28 sm:py-36"
     >
       <CursorPreview project={hovered} />
@@ -56,7 +130,10 @@ export function ProjectsSection({ onLoadInStudio }: ProjectsSectionProps) {
         {/* Swiss Editorial Section Header */}
         <div className="flex flex-col justify-between gap-10 border-b border-[#1A1D24] pb-12 lg:flex-row lg:items-end">
           <div className="max-w-3xl">
-            <p className="mb-4 font-mono text-[11px] font-medium tracking-[0.18em] text-[#D4824E] uppercase">
+            <p
+              data-projects-header-stagger
+              className="mb-4 font-mono text-[11px] font-medium tracking-[0.18em] text-[#D4824E] uppercase"
+            >
               {t.projects.eyebrow}
             </p>
             <MaskedTextReveal
@@ -64,13 +141,16 @@ export function ProjectsSection({ onLoadInStudio }: ProjectsSectionProps) {
               lines={[t.projects.title]}
               className="font-display text-[clamp(2.2rem,5vw,4.2rem)] font-bold leading-[0.92] tracking-[-0.04em] text-[#F5F5F5]"
             />
-            <p className="mt-6 max-w-xl text-sm leading-relaxed text-[#8A8F9B] sm:text-[15px]">
+            <p
+              data-projects-header-stagger
+              className="mt-6 max-w-xl text-sm leading-relaxed text-[#8A8F9B] sm:text-[15px]"
+            >
               {t.projects.subtitle}
             </p>
           </div>
 
           {/* Crisp 2px Architectural Filter Tabs */}
-          <div className="flex flex-wrap gap-2">
+          <div data-projects-header-stagger className="flex flex-wrap gap-2">
             {filterOptions.map((opt) => {
               const active = filter === opt.value;
               return (
@@ -91,7 +171,7 @@ export function ProjectsSection({ onLoadInStudio }: ProjectsSectionProps) {
           </div>
         </div>
 
-        {/* Asymmetric 12-Column Editorial Grid — Zero Pill Clutter */}
+        {/* Asymmetric 12-Column Editorial Grid — GSAP Staggered Line Reveals */}
         <div className="mt-16 grid grid-cols-1 gap-y-16 lg:grid-cols-12 lg:gap-x-10 lg:gap-y-24">
           {visibleProjects.map((project, idx) => {
             const spanClass =
@@ -104,20 +184,18 @@ export function ProjectsSection({ onLoadInStudio }: ProjectsSectionProps) {
                 : "aspect-[4/3]";
 
             return (
-              <motion.article
+              <article
                 key={project.id}
-                layout
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.55, delay: idx * 0.05, ease: "easeOut" }}
+                data-project-row
                 onMouseEnter={() => setHovered(project)}
                 onMouseLeave={() => setHovered(null)}
                 className={`group flex flex-col ${spanClass}`}
               >
                 {/* Clean Swiss Architectural Frame */}
-                <div className="overflow-hidden rounded-[2px] border border-[#1A1D24] bg-[#0D0F14] transition-colors duration-300 group-hover:border-[#D4824E]/50">
-                  {/* Top Hairline Index Bar (replaces floating pills on image) */}
+                <div
+                  data-project-stagger
+                  className="overflow-hidden rounded-[2px] border border-[#1A1D24] bg-[#0D0F14] transition-colors duration-300 group-hover:border-[#D4824E]/50"
+                >
                   <div className="flex items-center justify-between gap-3 border-b border-[#1A1D24] px-4 py-2.5 font-mono text-[11px] tracking-[0.14em] uppercase">
                     <span className="truncate text-[#F5F5F5]">
                       <span className="text-[#D4824E]">{project.code}</span>
@@ -127,7 +205,6 @@ export function ProjectsSection({ onLoadInStudio }: ProjectsSectionProps) {
                     <span className="shrink-0 text-[#8A8F9B]">{project.year}</span>
                   </div>
 
-                  {/* Unobstructed Project Render */}
                   <button
                     type="button"
                     onClick={() => setSelected(project)}
@@ -143,22 +220,27 @@ export function ProjectsSection({ onLoadInStudio }: ProjectsSectionProps) {
 
                 {/* Editorial Metadata */}
                 <h3
+                  data-project-stagger
                   onClick={() => setSelected(project)}
                   className="mt-6 cursor-pointer font-display text-2xl font-bold leading-[1.02] tracking-[-0.03em] text-[#F5F5F5] transition-colors group-hover:text-[#D4824E] sm:text-[1.85rem]"
                 >
                   {project.title[lang]}
                 </h3>
 
-                <p className="mt-2 font-mono text-[11px] tracking-[0.06em] text-[#8A8F9B] uppercase">
-                  {project.subtitle[lang]}
-                </p>
-
-                <p className="mt-4 text-sm leading-relaxed text-[#8A8F9B]">
-                  {project.summary[lang]}
-                </p>
+                <div data-project-stagger>
+                  <p className="mt-2 font-mono text-[11px] tracking-[0.06em] text-[#8A8F9B] uppercase">
+                    {project.subtitle[lang]}
+                  </p>
+                  <p className="mt-4 text-sm leading-relaxed text-[#8A8F9B]">
+                    {project.summary[lang]}
+                  </p>
+                </div>
 
                 {/* Crisp 1px Hairline Spec Row */}
-                <div className="mt-6 grid grid-cols-3 divide-x divide-[#1A1D24] border-y border-[#1A1D24] py-4">
+                <div
+                  data-project-stagger
+                  className="mt-6 grid grid-cols-3 divide-x divide-[#1A1D24] border-y border-[#1A1D24] py-4"
+                >
                   <div className="pr-3">
                     <div className="font-mono text-[11px] tracking-[0.12em] text-[#8A8F9B] uppercase">
                       {t.projects.partsLabel}
@@ -186,7 +268,7 @@ export function ProjectsSection({ onLoadInStudio }: ProjectsSectionProps) {
                 </div>
 
                 {/* Crisp 2px Architectural Actions */}
-                <div className="mt-6 flex flex-wrap items-center gap-3">
+                <div data-project-stagger className="mt-6 flex flex-wrap items-center gap-3">
                   <button
                     type="button"
                     onClick={() => setSelected(project)}
@@ -218,7 +300,7 @@ export function ProjectsSection({ onLoadInStudio }: ProjectsSectionProps) {
                     </a>
                   )}
                 </div>
-              </motion.article>
+              </article>
             );
           })}
         </div>
