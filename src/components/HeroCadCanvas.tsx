@@ -128,13 +128,13 @@ export function sampleCameraChoreography(p: number) {
       stage: 1 as const,
     };
   }
-  // Stage 2: elevated pullback keeping full exploded gripper cleanly inside viewport
+  // Stage 2: elevated pullback keeping full exploded assembly & gripper centered with margin
   const t = easeInOutCubic((clamped - 0.65) / 0.35);
   return {
     azimuth: lerp(1.65, 3.45, t),
-    polar: lerp(1.06, 0.98, t),
-    distance: lerp(3.2, 6.25, t),
-    targetY: lerp(0.86, 1.32, t),
+    polar: lerp(1.06, 0.96, t),
+    distance: lerp(3.2, 7.2, t),
+    targetY: lerp(0.86, 1.48, t),
     explode: lerp(0.45, 1.0, t),
     stage: 2 as const,
   };
@@ -335,9 +335,9 @@ function ChoreographedRig({
     for (let i = 0; i < partEntries.length; i++) {
       const entry = partEntries[i];
       entry.mesh.position.set(
-        entry.basePos.x + entry.explodeVec.x * ef * 0.68,
-        entry.basePos.y + entry.explodeVec.y * ef * 0.68,
-        entry.basePos.z + entry.explodeVec.z * ef * 0.68
+        entry.basePos.x + entry.explodeVec.x * ef * 0.6,
+        entry.basePos.y + entry.explodeVec.y * ef * 0.44,
+        entry.basePos.z + entry.explodeVec.z * ef * 0.6
       );
     }
 
@@ -488,23 +488,12 @@ export function HeroCadCanvas({ scrollRef, renderMode, inView }: HeroCadCanvasPr
           <ChoreographedRig scrollRef={scrollRef} renderMode={renderMode} />
         </Suspense>
 
-        {/* Grounded matte studio plinth & soft contact shadows */}
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.008, 0]}>
-          <circleGeometry args={[2.6, 64]} />
-          <meshStandardMaterial
-            color="#0B0D12"
-            roughness={0.92}
-            metalness={0.1}
-            transparent
-            opacity={0.65}
-          />
-        </mesh>
-
+        {/* Pure infinite-obsidian soft contact shadow (zero hard plinth edge) */}
         <ContactShadows
           position={[0, -0.002, 0]}
-          opacity={0.68}
+          opacity={0.78}
           scale={5.8}
-          blur={2.6}
+          blur={2.8}
           far={3.2}
           resolution={512}
           frames={1}
