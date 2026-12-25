@@ -38,26 +38,26 @@ export function CadCompareSlider() {
   };
 
   return (
-    <div className="mt-14 overflow-hidden rounded-2xl border border-zinc-900/12 bg-white shadow-[0_24px_60px_-24px_rgba(18,19,24,0.12)]">
+    <div className="mt-24 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0E0E10]">
       {/* Header bar */}
-      <div className="flex flex-col justify-between gap-3 border-b border-zinc-900/10 bg-[#faf9f5] px-5 py-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-4 border-b border-white/[0.08] px-5 py-5 sm:flex-row sm:items-center sm:px-7">
         <div>
-          <p className="font-mono text-[10px] font-bold tracking-[0.2em] text-[#ff5a1f] uppercase">
+          <p className="font-mono text-[10px] font-medium tracking-[0.24em] text-[#D4824E] uppercase">
             {t.workstation.compare.eyebrow}
           </p>
-          <h3 className="mt-0.5 font-display text-lg font-bold text-[#121318] sm:text-xl">
+          <h3 className="mt-1 font-display text-xl font-medium tracking-[-0.02em] text-[#F5F5F5] sm:text-2xl">
             {t.workstation.compare.title}
           </h3>
         </div>
 
-        <div className="flex items-center gap-1.5 rounded-lg border border-zinc-900/10 bg-[#ece9e0] p-1">
+        <div className="inline-flex items-center gap-1 rounded-full border border-white/[0.1] bg-[#080808] p-1">
           <button
             type="button"
             onClick={() => setPresetId("cabinet")}
-            className={`cursor-pointer rounded-md px-3 py-1.5 font-mono text-[11px] font-semibold transition-all ${
+            className={`cursor-pointer rounded-full px-3.5 py-1.5 font-mono text-[10px] font-medium tracking-[0.12em] uppercase transition-all ${
               presetId === "cabinet"
-                ? "bg-[#121318] text-white shadow-sm"
-                : "text-zinc-600 hover:text-[#121318]"
+                ? "bg-[#F5F5F5] text-[#080808]"
+                : "text-[#8E9099] hover:text-[#F5F5F5]"
             }`}
           >
             {t.workstation.compare.cabinetLabel}
@@ -65,10 +65,10 @@ export function CadCompareSlider() {
           <button
             type="button"
             onClick={() => setPresetId("robot")}
-            className={`cursor-pointer rounded-md px-3 py-1.5 font-mono text-[11px] font-semibold transition-all ${
+            className={`cursor-pointer rounded-full px-3.5 py-1.5 font-mono text-[10px] font-medium tracking-[0.12em] uppercase transition-all ${
               presetId === "robot"
-                ? "bg-[#121318] text-white shadow-sm"
-                : "text-zinc-600 hover:text-[#121318]"
+                ? "bg-[#F5F5F5] text-[#080808]"
+                : "text-[#8E9099] hover:text-[#F5F5F5]"
             }`}
           >
             {t.workstation.compare.robotLabel}
@@ -93,51 +93,50 @@ export function CadCompareSlider() {
         onPointerCancel={() => {
           draggingRef.current = false;
         }}
-        className="relative aspect-[16/9] max-h-[460px] w-full cursor-ew-resize overflow-hidden bg-[#eaeef2] select-none touch-none"
+        className="relative aspect-[16/9] max-h-[480px] w-full cursor-ew-resize overflow-hidden bg-[#141418] select-none touch-none"
       >
         {/* Background Layer: Exploded */}
         <img
           src={active.after}
           alt={`${active.filename} exploded`}
           draggable={false}
-          className="pointer-events-none absolute inset-0 h-full w-full object-contain bg-[#e6eaf0]"
+          className="pointer-events-none absolute inset-0 h-full w-full bg-[#141418] object-contain brightness-95"
         />
 
         {/* Foreground Clipped Layer: Assembled */}
         <div
-          className="pointer-events-none absolute inset-0 overflow-hidden bg-[#e6eaf0]"
+          className="pointer-events-none absolute inset-0 overflow-hidden bg-[#141418]"
           style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
         >
           <img
             src={active.before}
             alt={`${active.filename} assembled`}
             draggable={false}
-            className="h-full w-full object-contain"
+            className="h-full w-full object-contain brightness-95"
           />
         </div>
 
-        {/* Vertical Signal-Orange Divider & Handle */}
+        {/* Vertical Copper Divider & Handle */}
         <div
-          className="pointer-events-none absolute inset-y-0 z-20 w-[2px] bg-[#ff5a1f] shadow-[0_0_16px_rgba(255,90,31,0.55)]"
+          className="pointer-events-none absolute inset-y-0 z-20 w-px bg-[#D4824E] shadow-[0_0_20px_rgba(212,130,78,0.65)]"
           style={{ left: `${position}%`, transform: "translateX(-50%)" }}
         >
-          <div className="absolute top-1/2 left-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-[#ff5a1f] text-white shadow-[0_8px_24px_rgba(255,90,31,0.55)]">
-            <MoveHorizontal className="h-5 w-5" />
+          <div className="absolute top-1/2 left-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#F5F5F5]/40 bg-[#D4824E] text-[#080808] shadow-[0_8px_24px_rgba(0,0,0,0.6)]">
+            <MoveHorizontal className="h-4 w-4" />
           </div>
         </div>
 
         {/* Corner Badges */}
-        <span className="pointer-events-none absolute top-3.5 left-3.5 z-10 rounded-md bg-[#121318]/90 px-2.5 py-1 font-mono text-[10px] font-bold tracking-widest text-white backdrop-blur-xs">
+        <span className="pointer-events-none absolute top-4 left-4 z-10 rounded-full border border-white/[0.12] bg-[#080808]/80 px-3 py-1 font-mono text-[9px] font-medium tracking-[0.18em] text-[#F5F5F5] uppercase backdrop-blur-md">
           {t.workstation.compare.assembled}
         </span>
-        <span className="pointer-events-none absolute top-3.5 right-3.5 z-10 rounded-md bg-[#ff5a1f]/95 px-2.5 py-1 font-mono text-[10px] font-bold tracking-widest text-white shadow-sm">
+        <span className="pointer-events-none absolute top-4 right-4 z-10 rounded-full border border-[#D4824E]/40 bg-[#080808]/80 px-3 py-1 font-mono text-[9px] font-medium tracking-[0.18em] text-[#D4824E] uppercase backdrop-blur-md">
           {t.workstation.compare.exploded}
         </span>
-        <span className="pointer-events-none absolute bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-full border border-zinc-900/12 bg-white/90 px-3 py-1 font-mono text-[10px] font-semibold tracking-wider text-zinc-700 backdrop-blur-xs">
+        <span className="pointer-events-none absolute bottom-4 left-1/2 z-10 -translate-x-1/2 rounded-full border border-white/[0.12] bg-[#080808]/80 px-3.5 py-1 font-mono text-[10px] font-medium tracking-[0.14em] text-[#A1A3AB] backdrop-blur-md">
           {active.filename} · {Math.round(position)}%
         </span>
 
-        {/* Accessible range input */}
         <input
           type="range"
           min={4}

@@ -17,19 +17,19 @@ export function KineticMarquee() {
   const repeated = [...MARQUEE_ITEMS, ...MARQUEE_ITEMS];
 
   return (
-    <div className="relative overflow-hidden border-y border-zinc-900/10 bg-[#121318] py-3.5 text-white select-none">
-      <div className="animate-marquee flex items-center gap-8">
+    <div className="relative overflow-hidden border-y border-white/[0.08] bg-[#080808] py-4 select-none">
+      <div className="animate-marquee flex items-center gap-10">
         {repeated.map((label, idx) => (
           <div
             key={`${label}-${idx}`}
-            className="flex shrink-0 items-center gap-8"
+            className="flex shrink-0 items-center gap-10"
           >
-            <span className="font-mono text-xs font-bold tracking-[0.22em] text-zinc-100 sm:text-[13px]">
+            <span className="font-mono text-[11px] font-medium tracking-[0.26em] text-[#8E9099] uppercase">
               {label}
             </span>
             <span
               aria-hidden="true"
-              className="h-2 w-2 rotate-45 bg-[#ff5a1f] shadow-[0_0_10px_rgba(255,90,31,0.65)]"
+              className="h-1.5 w-1.5 rotate-45 bg-[#D4824E]"
             />
           </div>
         ))}

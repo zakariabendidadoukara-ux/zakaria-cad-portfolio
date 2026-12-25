@@ -1,57 +1,40 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-cad-bg: #f6f4ee;
-  --color-cad-stone: #edeae1;
-  --color-cad-surface: #ffffff;
-  --color-cad-ink: #121318;
-  --color-cad-muted: #5b606b;
-  --color-cad-border: rgba(18, 19, 24, 0.1);
-  --color-cad-orange: #ff5a1f;
-  --color-cad-orange-hover: #ea480f;
-  --color-cad-cobalt: #2563eb;
-  --color-cad-emerald: #059669;
+  --color-cad-bg: #080808;
+  --color-cad-surface: #0e0e10;
+  --color-cad-elevated: #141417;
+  --color-cad-ink: #f5f5f5;
+  --color-cad-muted: #8e9099;
+  --color-cad-border: rgba(245, 245, 245, 0.08);
+  --color-cad-copper: #d4824e;
+  --color-cad-copper-hover: #e5935f;
+  --color-cad-titanium: #c8ced6;
+  --color-cad-emerald: #10b981;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 html {
-  scroll-behavior: smooth;
-  background-color: #f6f4ee;
-  color: #121318;
+  background-color: #080808;
+  color: #f5f5f5;
 }
 
 body {
-  background-color: #f6f4ee;
-  color: #121318;
-  overflow-x: hidden;
+  background-color: #080808;
+  color: #f5f5f5;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 ::selection {
-  background-color: rgba(255, 90, 31, 0.22);
-  color: #121318;
+  background-color: rgba(212, 130, 78, 0.3);
+  color: #f5f5f5;
 }
 
-.cad-grid-bg {
-  background-image:
-    linear-gradient(to right, rgba(18, 19, 24, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(18, 19, 24, 0.045) 1px, transparent 1px),
-    linear-gradient(to right, rgba(18, 19, 24, 0.022) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(18, 19, 24, 0.022) 1px, transparent 1px);
-  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
-}
-
-.cad-light-studio-bg {
-  background: radial-gradient(
-    ellipse 78% 72% at 50% 44%,
-    #ffffff 0%,
-    #f6f4ee 52%,
-    #e8e3d7 100%
-  );
-}
-
+/* Subtle dark matte editorial corner ticks */
 .cad-corner-ticks {
   position: relative;
 }
@@ -60,8 +43,8 @@ body {
 .cad-corner-ticks::after {
   content: "";
   position: absolute;
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   pointer-events: none;
   z-index: 5;
 }
@@ -69,15 +52,15 @@ body {
 .cad-corner-ticks::before {
   top: -1px;
   left: -1px;
-  border-top: 1.5px solid rgba(18, 19, 24, 0.35);
-  border-left: 1.5px solid rgba(18, 19, 24, 0.35);
+  border-top: 1px solid rgba(212, 130, 78, 0.45);
+  border-left: 1px solid rgba(212, 130, 78, 0.45);
 }
 
 .cad-corner-ticks::after {
   bottom: -1px;
   right: -1px;
-  border-bottom: 1.5px solid rgba(18, 19, 24, 0.35);
-  border-right: 1.5px solid rgba(18, 19, 24, 0.35);
+  border-bottom: 1px solid rgba(212, 130, 78, 0.45);
+  border-right: 1px solid rgba(212, 130, 78, 0.45);
 }
 
 @keyframes blueprintDash {
@@ -102,70 +85,73 @@ body {
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marqueeScroll 28s linear infinite;
+  animation: marqueeScroll 32s linear infinite;
+  will-change: transform;
 }
 
 .animate-marquee:hover {
   animation-play-state: paused;
 }
 
-@keyframes floatSlow {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
-}
-
-.animate-float-slow {
-  animation: floatSlow 5.5s ease-in-out infinite;
-}
-
-/* Vibrant orange Explode slider */
+/* Minimal dark hairline slider */
 input[type="range"].cad-slider {
   -webkit-appearance: none;
   appearance: none;
-  height: 4px;
+  height: 2px;
   border-radius: 9999px;
-  background: rgba(18, 19, 24, 0.14);
+  background: rgba(245, 245, 245, 0.16);
   outline: none;
 }
 
 input[type="range"].cad-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   border-radius: 9999px;
-  background: #ff5a1f;
-  border: 2px solid #ffffff;
+  background: #d4824e;
+  border: 2px solid #080808;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(255, 90, 31, 0.45);
+  box-shadow: 0 0 12px rgba(212, 130, 78, 0.45);
+  transition: transform 0.15s ease;
+}
+
+input[type="range"].cad-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
 }
 
 input[type="range"].cad-slider::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   border-radius: 9999px;
-  background: #ff5a1f;
-  border: 2px solid #ffffff;
+  background: #d4824e;
+  border: 2px solid #080808;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(255, 90, 31, 0.45);
+  box-shadow: 0 0 12px rgba(212, 130, 78, 0.45);
 }
 
-/* Clean light scrollbar */
+/* Dark matte scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #f6f4ee;
+  background: #080808;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(18, 19, 24, 0.18);
-  border-radius: 4px;
+  background: rgba(245, 245, 245, 0.16);
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 90, 31, 0.55);
+  background: rgba(212, 130, 78, 0.55);
+}
+
+/* Subtle hero film-grain texture (pure CSS radial, zero image fetch) */
+.dark-studio-vignette {
+  background: radial-gradient(
+    ellipse 68% 68% at 58% 46%,
+    rgba(28, 28, 34, 0.52) 0%,
+    rgba(10, 10, 12, 0.25) 48%,
+    rgba(8, 8, 8, 0.96) 100%
+  );
 }

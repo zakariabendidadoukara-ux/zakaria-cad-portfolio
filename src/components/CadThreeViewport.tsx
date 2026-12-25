@@ -76,9 +76,9 @@ function makePBRMaterials() {
       roughness: 0.3,
     }),
     signalOrange: new THREE.MeshStandardMaterial({
-      color: 0xff5a1f,
-      metalness: 0.35,
-      roughness: 0.32,
+      color: 0xd4824e,
+      metalness: 0.92,
+      roughness: 0.22,
     }),
     rubberBlack: new THREE.MeshStandardMaterial({
       color: 0x1a1d24,
@@ -612,24 +612,24 @@ export function CadThreeViewport({
     };
     controls.addEventListener("start", onStartInteract);
 
-    // Bright Daylight Architectural Studio Lighting
-    const ambient = new THREE.AmbientLight(0xffffff, 0.78);
+    // Dark Matte Architectural Studio Lighting
+    const ambient = new THREE.AmbientLight(0xf5f5f5, 0.32);
     scene.add(ambient);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.3);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
     keyLight.position.set(5, 8, 6);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xff6b35, 1.35);
+    const rimLight = new THREE.DirectionalLight(0xd4824e, 1.55);
     rimLight.position.set(-6, 4, -5);
     scene.add(rimLight);
 
-    const fillLight = new THREE.DirectionalLight(0x3b82f6, 1.0);
+    const fillLight = new THREE.DirectionalLight(0x94a3b8, 0.9);
     fillLight.position.set(4, 2, -6);
     scene.add(fillLight);
 
-    // Crisp Light Architectural Drafting Grid
-    const grid = new THREE.GridHelper(10, 20, 0xc7c2b6, 0xe1ddd2);
+    // Subtle Dark Matte Technical Grid
+    const grid = new THREE.GridHelper(10, 20, 0x26262c, 0x16161a);
     grid.position.y = 0;
     scene.add(grid);
 
@@ -641,13 +641,13 @@ export function CadThreeViewport({
     >();
 
     const wireframeMat = new THREE.MeshBasicMaterial({
-      color: 0x1d4ed8,
+      color: 0xd4824e,
       wireframe: true,
       transparent: true,
-      opacity: 0.82,
+      opacity: 0.78,
     });
     const xrayMat = new THREE.MeshPhysicalMaterial({
-      color: 0x2563eb,
+      color: 0x94a3b8,
       metalness: 0.1,
       roughness: 0.15,
       transparent: true,
@@ -656,11 +656,11 @@ export function CadThreeViewport({
       side: THREE.DoubleSide,
     });
     const highlightMat = new THREE.MeshStandardMaterial({
-      color: 0xff5a1f,
-      emissive: 0xff5a1f,
+      color: 0xd4824e,
+      emissive: 0xd4824e,
       emissiveIntensity: 0.42,
-      metalness: 0.45,
-      roughness: 0.25,
+      metalness: 0.65,
+      roughness: 0.22,
     });
     const feaMat = makeFeaMaterial();
 
@@ -720,11 +720,11 @@ export function CadThreeViewport({
           const maxDim = Math.max(size.x, size.y, size.z, 0.001);
           const scale = 3.25 / maxDim;
 
-          // Rich dark machined gunmetal steel for crisp sculptural pop on bright studio
+          // Brushed titanium gunmetal steel on dark matte stage
           const stlMaterial = new THREE.MeshStandardMaterial({
-            color: 0x465161,
-            metalness: 0.78,
-            roughness: 0.26,
+            color: 0x9aa4b2,
+            metalness: 0.88,
+            roughness: 0.24,
           });
           stlMat = stlMaterial;
           const mesh = new THREE.Mesh(geometry, stlMaterial);
@@ -881,7 +881,7 @@ export function CadThreeViewport({
 
   if (webglError) {
     return (
-      <div className="cad-light-studio-bg relative flex h-full w-full items-center justify-center">
+      <div className="relative flex h-full w-full items-center justify-center bg-[#0A0A0C]">
         {fallbackVideo ? (
           <video
             src={fallbackVideo}
@@ -911,7 +911,7 @@ export function CadThreeViewport({
         const y = Math.round((0.5 - (e.clientY - rect.top) / rect.height) * 600);
         setCoords({ x, y });
       }}
-      className="cad-light-studio-bg relative h-full w-full overflow-hidden"
+      className="relative h-full w-full overflow-hidden bg-[#0A0A0C]"
     >
       {/* Three.js Canvas Mount */}
       <div
@@ -919,20 +919,20 @@ export function CadThreeViewport({
         className="relative z-10 h-full w-full cursor-grab active:cursor-grabbing"
       />
 
-      {/* Non-blocking STL loading overlay (Light frosted) */}
+      {/* Non-blocking STL loading overlay (Dark Matte) */}
       {loadingStl && (
-        <div className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#f6f4ee]/70 backdrop-blur-xs">
-          <div className="w-56 rounded-xl border border-zinc-900/12 bg-white/95 p-4 text-center shadow-xl">
-            <p className="font-mono text-[11px] font-medium text-zinc-900">
+        <div className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#080808]/80 backdrop-blur-xs">
+          <div className="w-56 rounded-xl border border-white/[0.1] bg-[#0E0E10] p-4 text-center shadow-xl">
+            <p className="font-mono text-[11px] font-medium text-[#F5F5F5]">
               {loadingLabel}
             </p>
-            <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-zinc-200">
+            <div className="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-white/10">
               <div
-                className="h-full rounded-full bg-[#ff5a1f] transition-all duration-200"
+                className="h-full rounded-full bg-[#D4824E] transition-all duration-200"
                 style={{ width: `${Math.max(12, loadPct)}%` }}
               />
             </div>
-            <p className="mt-1.5 font-mono text-[10px] text-zinc-500">
+            <p className="mt-1.5 font-mono text-[10px] text-[#8E9099]">
               {loadPct > 0 ? `${loadPct}%` : "STL · SOLIDWORKS"}
             </p>
           </div>
@@ -940,29 +940,29 @@ export function CadThreeViewport({
       )}
 
       {/* Live Orbit Hint + Pointer Coordinate HUD */}
-      <div className="pointer-events-none absolute bottom-2.5 left-3 z-20 hidden rounded-md border border-zinc-900/12 bg-white/85 px-2.5 py-1 font-mono text-[9px] font-semibold tracking-[0.14em] text-zinc-700 shadow-sm backdrop-blur-xs sm:block">
+      <div className="pointer-events-none absolute bottom-2.5 left-3 z-20 hidden rounded-full border border-white/[0.1] bg-[#080808]/75 px-3 py-1 font-mono text-[9px] font-medium tracking-[0.16em] text-[#A1A3AB] backdrop-blur-xs sm:block">
         {orbitHint}
       </div>
 
-      <div className="pointer-events-none absolute top-2.5 right-3 z-20 hidden rounded-md border border-zinc-900/10 bg-white/80 px-2 py-0.5 font-mono text-[9px] text-zinc-600 backdrop-blur-xs sm:block">
+      <div className="pointer-events-none absolute top-2.5 right-3 z-20 hidden rounded-full border border-white/[0.08] bg-[#080808]/75 px-2.5 py-0.5 font-mono text-[9px] text-[#8E9099] backdrop-blur-xs sm:block">
         X:{coords.x}mm · Y:{coords.y}mm
       </div>
 
       {/* FEA von Mises Stress Legend Bar */}
       {shaderMode === "fea" && (
-        <div className="pointer-events-none absolute right-3 bottom-2.5 z-20 w-44 rounded-lg border border-zinc-900/15 bg-white/92 p-2.5 shadow-md backdrop-blur-xs">
-          <div className="mb-1 flex items-center justify-between font-mono text-[9px] font-bold tracking-wider text-zinc-800 uppercase">
+        <div className="pointer-events-none absolute right-3 bottom-2.5 z-20 w-44 rounded-lg border border-white/[0.12] bg-[#0E0E10]/90 p-2.5 shadow-md backdrop-blur-xs">
+          <div className="mb-1 flex items-center justify-between font-mono text-[9px] font-semibold tracking-wider text-[#F5F5F5] uppercase">
             <span>von Mises (Sim)</span>
             <span className="text-[#ef4444]">MPa</span>
           </div>
           <div
-            className="h-2 w-full rounded-full"
+            className="h-1.5 w-full rounded-full"
             style={{
               background:
                 "linear-gradient(90deg, #1d4ed8 0%, #06b6d4 25%, #22c55e 50%, #eab308 75%, #ef4444 100%)",
             }}
           />
-          <div className="mt-1 flex justify-between font-mono text-[8px] text-zinc-600">
+          <div className="mt-1 flex justify-between font-mono text-[8px] text-[#8E9099]">
             <span>0.0</span>
             <span>65</span>
             <span>130</span>
