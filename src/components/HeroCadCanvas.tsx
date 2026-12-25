@@ -2,13 +2,28 @@
 
 import React, { Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { ContactShadows, Environment, Lightformer, useGLTF } from "@react-three/drei";
+import {
+  ContactShadows,
+  Environment,
+  Lightformer,
+  OrbitControls,
+  useGLTF,
+} from "@react-three/drei";
+import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
 
 export type HeroRenderMode = "metallic" | "wireframe";
 
+export interface HeroScrollState {
+  progress: number;
+  cameraAzDeg: number;
+  cameraDist: number;
+  explodePct: number;
+  activeStage: 0 | 1 | 2;
+}
+
 interface HeroCadCanvasProps {
-  scrollRef: React.MutableRefObject<{ progress: number }>;
+  scrollRef: React.MutableRefObject<HeroScrollState>;
   renderMode: HeroRenderMode;
   inView: boolean;
 }
@@ -44,9 +59,48 @@ const COPPER_PART_PREFIXES = [
   "Part_06_",
 ];
 
-function smoothstep(edge0: number, edge1: number, x: number): number {
-  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
-  return t * t * (3 - 2 * t);
+function lerp(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
+}
+
+function easeInOutCubic(t: number): number {
+  const c = Math.max(0, Math.min(1, t));
+  return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
+}
+
+export function sampleCameraChoreography(p: number) {
+  const clamped = Math.max(0, Math.min(1, p));
+  if (clamped <= 0.3) {
+    const t = easeInOutCubic(clamped / 0.3);
+    return {
+      azimuth: lerp(-0.55, 0.25, t),
+      polar: lerp(1.26, 1.18, t),
+      distance: lerp(5.15, 4.55, t),
+      targetY: lerp(1.05, 0.95, t),
+      explode: 0.0,
+      stage: 0 as const,
+    };
+  }
+  if (clamped <= 0.65) {
+    const t = easeInOutCubic((clamped - 0.3) / 0.35);
+    return {
+      azimuth: lerp(0.25, 1.65, t),
+      polar: lerp(1.18, 1.06, t),
+      distance: lerp(4.55, 3.2, t),
+      targetY: lerp(0.95, 0.86, t),
+      explode: lerp(0.0, 0.45, t),
+      stage: 1 as const,
+    };
+  }
+  const t = easeInOutCubic((clamped - 0.65) / 0.35);
+  return {
+    azimuth: lerp(1.65, 3.45, t),
+    polar: lerp(1.06, 0.98, t),
+    distance: lerp(3.2, 5.55, t),
+    targetY: lerp(0.86, 1.18, t),
+    explode: lerp(0.45, 1.0, t),
+    stage: 2 as const,
+  };
 }
 
 interface PartEntry {
@@ -55,24 +109,29 @@ interface PartEntry {
   explodeVec: THREE.Vector3;
   origMat: THREE.Material | THREE.Material[];
   isAccent: boolean;
-  name: string;
 }
 
-function RobotAssembly({
+function ChoreographedRig({
   scrollRef,
   renderMode,
 }: {
-  scrollRef: React.MutableRefObject<{ progress: number }>;
+  scrollRef: React.MutableRefObject<HeroScrollState>;
   renderMode: HeroRenderMode;
 }) {
   const gltf = useGLTF("/models/hero-cad.glb", "/draco/");
-  const rootRef = useRef<THREE.Group | null>(null);
-  const { size, pointer } = useThree();
-  const isMobile = size.width < 768;
+  const controlsRef = useRef<OrbitControlsImpl | null>(null);
+  const { camera, size } = useThree();
+  const isCompact = size.width < 640;
 
-  const smoothProgressRef = useRef(0);
-  const smoothPointerRef = useRef({ x: 0, y: 0 });
+  const isDraggingRef = useRef(false);
+  const userOverrideRef = useRef(false);
+  const lastScrollPRef = useRef(scrollRef.current.progress);
+  const smoothExplodeRef = useRef(0);
   const simTimeRef = useRef(0);
+
+  const desiredTargetRef = useRef(new THREE.Vector3(0, 1.05, 0));
+  const desiredPosRef = useRef(new THREE.Vector3());
+  const sphericalRef = useRef(new THREE.Spherical());
 
   const wireMats = useMemo(() => {
     const structMat = new THREE.MeshBasicMaterial({
@@ -105,7 +164,7 @@ function RobotAssembly({
     const dim = new THREE.Vector3();
     box.getSize(dim);
     const maxDim = Math.max(dim.x, dim.y, dim.z, 0.001);
-    const scale = 2.6 / maxDim;
+    const scale = 2.4 / maxDim;
     const minY = box.min.y * scale;
 
     const entries: PartEntry[] = [];
@@ -118,7 +177,6 @@ function RobotAssembly({
         mesh.castShadow = true;
         mesh.receiveShadow = true;
 
-        // Refine cinema-grade PBR contrast on dark matte stage
         const orig = mesh.material as THREE.MeshStandardMaterial;
         if (orig && orig.isMeshStandardMaterial) {
           const tuned = orig.clone();
@@ -158,7 +216,6 @@ function RobotAssembly({
           explodeVec: new THREE.Vector3(vec[0], vec[1], vec[2]),
           origMat: mesh.material,
           isAccent,
-          name: mesh.name,
         };
         entries.push(entry);
 
@@ -187,77 +244,104 @@ function RobotAssembly({
     }
   }, [renderMode, partEntries, wireMats]);
 
+  // Initialize camera exactly at Stage 0 pose
+  useEffect(() => {
+    const start = sampleCameraChoreography(scrollRef.current.progress);
+    const dist = start.distance + (isCompact ? 0.65 : 0);
+    sphericalRef.current.set(dist, start.polar, start.azimuth);
+    desiredTargetRef.current.set(0, start.targetY, 0);
+    camera.position
+      .setFromSpherical(sphericalRef.current)
+      .add(desiredTargetRef.current);
+    camera.lookAt(desiredTargetRef.current);
+    if (controlsRef.current) {
+      controlsRef.current.target.copy(desiredTargetRef.current);
+      controlsRef.current.update();
+    }
+  }, [camera, isCompact, scrollRef]);
+
   useFrame((_, rawDelta) => {
     const dt = Math.min(rawDelta, 0.05);
     simTimeRef.current += dt;
 
-    const targetP = scrollRef.current.progress;
-    smoothProgressRef.current += (targetP - smoothProgressRef.current) * Math.min(1, dt * 6.5);
-    const p = smoothProgressRef.current;
+    const p = scrollRef.current.progress;
+    const scrollChanged = Math.abs(p - lastScrollPRef.current) > 0.0005;
+    if (scrollChanged) {
+      lastScrollPRef.current = p;
+      userOverrideRef.current = false;
+    }
 
-    smoothPointerRef.current.x += (pointer.x - smoothPointerRef.current.x) * Math.min(1, dt * 4);
-    smoothPointerRef.current.y += (pointer.y - smoothPointerRef.current.y) * Math.min(1, dt * 4);
+    const pose = sampleCameraChoreography(p);
+    smoothExplodeRef.current +=
+      (pose.explode - smoothExplodeRef.current) * Math.min(1, dt * 6.5);
+    const ef = smoothExplodeRef.current;
 
-    const explodeFactor = smoothstep(0.12, 0.86, p);
-
+    // Update all 19 separated CAD part explode positions
     for (let i = 0; i < partEntries.length; i++) {
       const entry = partEntries[i];
       entry.mesh.position.set(
-        entry.basePos.x + entry.explodeVec.x * explodeFactor * 0.62,
-        entry.basePos.y + entry.explodeVec.y * explodeFactor * 0.62,
-        entry.basePos.z + entry.explodeVec.z * explodeFactor * 0.62
+        entry.basePos.x + entry.explodeVec.x * ef * 0.68,
+        entry.basePos.y + entry.explodeVec.y * ef * 0.68,
+        entry.basePos.z + entry.explodeVec.z * ef * 0.68
       );
     }
 
-    // Subtle real-time meshing motion on the planetary gear stage
+    // Live planetary gear rotation
     if (sunEntry) {
-      sunEntry.mesh.rotation.y = simTimeRef.current * 0.45 + p * 2.4;
+      sunEntry.mesh.rotation.y = simTimeRef.current * 0.45 + p * 3.0;
     }
     if (planetsEntry) {
-      planetsEntry.mesh.rotation.y = -simTimeRef.current * 0.15 - p * 0.8;
+      planetsEntry.mesh.rotation.y = -simTimeRef.current * 0.15 - p * 1.0;
     }
 
-    const root = rootRef.current;
-    if (root) {
-      const baseRotY = -0.58;
-      const idleBreath = Math.sin(simTimeRef.current * 0.42) * 0.045;
-      root.rotation.y =
-        baseRotY + p * Math.PI * 1.4 + smoothPointerRef.current.x * 0.16 + idleBreath;
-      root.rotation.x = smoothPointerRef.current.y * -0.07;
+    const controls = controlsRef.current;
+    if (controls) {
+      if (!userOverrideRef.current && !isDraggingRef.current) {
+        const dist = pose.distance + (isCompact ? 0.65 : 0);
+        sphericalRef.current.set(dist, pose.polar, pose.azimuth);
+        desiredTargetRef.current.set(0, pose.targetY, 0);
+        desiredPosRef.current
+          .setFromSpherical(sphericalRef.current)
+          .add(desiredTargetRef.current);
 
-      // Center visually: offset right on desktop; frame cleanly above mobile copy
-      const targetX = isMobile ? 0 : 0.92;
-      const targetY = isMobile ? 0.14 + explodeFactor * -0.14 : -1.16 + explodeFactor * -0.22;
-      const targetScale = isMobile ? baseScale * 0.66 : baseScale * (1.06 - explodeFactor * 0.14);
-
-      root.position.set(targetX, targetY + yOffset * (targetScale / baseScale), 0);
-      root.scale.setScalar(targetScale);
+        const alpha = Math.min(1, dt * 4.5);
+        camera.position.lerp(desiredPosRef.current, alpha);
+        controls.target.lerp(desiredTargetRef.current, alpha);
+      }
+      // Always update controls so weighted damping (0.05) stays active
+      controls.update();
     }
   });
 
   return (
-    <group ref={rootRef}>
-      <primitive object={clonedScene} />
-    </group>
+    <>
+      <OrbitControls
+        ref={controlsRef}
+        makeDefault
+        enableDamping
+        dampingFactor={0.05}
+        enableZoom={false}
+        enablePan={false}
+        rotateSpeed={0.55}
+        minPolarAngle={Math.PI * 0.16}
+        maxPolarAngle={Math.PI * 0.54}
+        onStart={() => {
+          isDraggingRef.current = true;
+          userOverrideRef.current = true;
+        }}
+        onEnd={() => {
+          isDraggingRef.current = false;
+        }}
+      />
+
+      <group position={[0, yOffset, 0]} scale={baseScale}>
+        <primitive object={clonedScene} />
+      </group>
+    </>
   );
 }
 
-function CameraRig() {
-  const { camera, size } = useThree();
-  useEffect(() => {
-    const isMobile = size.width < 768;
-    if (isMobile) {
-      camera.position.set(0.0, 1.05, 5.8);
-    } else {
-      camera.position.set(0.15, 0.85, 5.15);
-    }
-    camera.lookAt(isMobile ? 0 : 0.45, isMobile ? 0.05 : 0.12, 0);
-    camera.updateProjectionMatrix();
-  }, [camera, size.width]);
-  return null;
-}
-
-function FallbackRing() {
+function FallbackFrame() {
   const meshRef = useRef<THREE.Mesh | null>(null);
   useFrame((_, dt) => {
     if (meshRef.current) {
@@ -265,7 +349,7 @@ function FallbackRing() {
     }
   });
   return (
-    <mesh ref={meshRef} position={[0.85, 0.1, 0]}>
+    <mesh ref={meshRef} position={[0, 1.0, 0]}>
       <torusGeometry args={[0.42, 0.012, 16, 64, Math.PI * 1.35]} />
       <meshBasicMaterial color="#D4824E" transparent opacity={0.65} />
     </mesh>
@@ -276,25 +360,22 @@ export function HeroCadCanvas({ scrollRef, renderMode, inView }: HeroCadCanvasPr
   const isNarrow = typeof window !== "undefined" && window.innerWidth < 768;
 
   return (
-    <div className="h-full w-full">
+    <div className="h-full w-full cursor-grab active:cursor-grabbing">
       <Canvas
         frameloop={inView ? "always" : "demand"}
         dpr={isNarrow ? [1, 1.5] : [1, 2]}
-        camera={{ fov: 36, near: 0.1, far: 100, position: [0.15, 0.85, 5.15] }}
+        camera={{ fov: 35, near: 0.1, far: 100, position: [-2.4, 2.5, 4.1] }}
         gl={{
           antialias: true,
           alpha: true,
           powerPreference: "high-performance",
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 0.96,
+          toneMappingExposure: 0.98,
         }}
       >
         <color attach="background" args={["#08090C"]} />
-        <CameraRig />
 
-        {/* Dramatic Cinema Softbox Strips (dark interior for deep metallic contrast) */}
         <Environment resolution={256} frames={1}>
-          {/* Narrow overhead specular strip */}
           <Lightformer
             form="rect"
             intensity={1.6}
@@ -303,25 +384,22 @@ export function HeroCadCanvas({ scrollRef, renderMode, inView }: HeroCadCanvasPr
             position={[0, 6, 1.5]}
             rotation={[Math.PI / 2, 0, 0]}
           />
-          {/* Focused right-front cool key strip */}
           <Lightformer
             form="rect"
             intensity={2.1}
             color="#f1f5f9"
             scale={[2.2, 6, 1]}
             position={[5.5, 2.2, 4.5]}
-            target={[0, 0, 0]}
+            target={[0, 1, 0]}
           />
-          {/* Strong left-rear warm copper rim strip */}
           <Lightformer
             form="rect"
             intensity={3.6}
             color="#ff914d"
             scale={[2.4, 6.5, 1]}
             position={[-5.2, 2.4, -3.2]}
-            target={[0, 0, 0]}
+            target={[0, 1, 0]}
           />
-          {/* Soft low cool accent */}
           <Lightformer
             form="rect"
             intensity={0.45}
@@ -332,19 +410,18 @@ export function HeroCadCanvas({ scrollRef, renderMode, inView }: HeroCadCanvasPr
           />
         </Environment>
 
-        {/* Focused cinema key & copper rim directional lights */}
         <ambientLight intensity={0.14} color="#f5f5f5" />
         <directionalLight position={[4.5, 6.5, 5]} intensity={1.55} color="#f8fafc" />
         <directionalLight position={[-4.5, 3, -3.8]} intensity={1.9} color="#e5894f" />
 
-        <Suspense fallback={<FallbackRing />}>
-          <RobotAssembly scrollRef={scrollRef} renderMode={renderMode} />
+        <Suspense fallback={<FallbackFrame />}>
+          <ChoreographedRig scrollRef={scrollRef} renderMode={renderMode} />
         </Suspense>
 
         <ContactShadows
-          position={[isNarrow ? 0 : 0.92, -1.24, 0]}
+          position={[0, 0, 0]}
           opacity={0.45}
-          scale={7}
+          scale={6}
           blur={2.4}
           far={4}
           frames={1}

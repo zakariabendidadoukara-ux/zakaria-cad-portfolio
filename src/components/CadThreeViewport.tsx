@@ -600,7 +600,7 @@ export function CadThreeViewport({
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.dampingFactor = 0.06;
+    controls.dampingFactor = 0.05;
     controls.minDistance = 2.2;
     controls.maxDistance = 12;
     controls.maxPolarAngle = Math.PI * 0.49;
