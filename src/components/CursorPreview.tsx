@@ -47,14 +47,14 @@ export function CursorPreview({ project }: CursorPreviewProps) {
     <div
       ref={wrapperRef}
       aria-hidden="true"
-      className={`pointer-events-none fixed top-0 left-0 z-40 hidden w-[300px] overflow-hidden rounded-xl border border-white/[0.12] bg-[#0E0E10]/95 shadow-[0_24px_60px_rgba(0,0,0,0.65)] backdrop-blur-md transition-opacity duration-250 lg:block ${
+      className={`pointer-events-none fixed top-0 left-0 z-40 hidden w-[300px] overflow-hidden rounded-[2px] border border-[#1A1D24] bg-[#0D0F14]/95 shadow-[0_24px_60px_rgba(0,0,0,0.75)] backdrop-blur-md transition-opacity duration-200 lg:block ${
         project ? "opacity-100" : "opacity-0"
       }`}
       style={{ willChange: "transform" }}
     >
       {project && (
         <>
-          <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#121215]">
+          <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#08090C]">
             {project.coverVideo ? (
               <video
                 key={project.coverVideo}
@@ -73,16 +73,12 @@ export function CursorPreview({ project }: CursorPreviewProps) {
                 className="h-full w-full object-cover"
               />
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0E0E10]/85 via-transparent to-transparent" />
-            <span className="absolute top-2.5 right-2.5 rounded-full border border-emerald-400/30 bg-[#080808]/80 px-2 py-0.5 font-mono text-[9px] font-medium tracking-[0.14em] text-emerald-400">
-              0.00 mm³
-            </span>
           </div>
-          <div className="flex items-center justify-between gap-2 px-3.5 py-2.5">
-            <span className="truncate font-mono text-[10px] font-medium text-[#F5F5F5]/90">
+          <div className="flex items-center justify-between gap-2 border-t border-[#1A1D24] px-3 py-2 font-mono text-[11px] uppercase">
+            <span className="truncate text-[#F5F5F5]">
               {project.assemblyFile}
             </span>
-            <span className="shrink-0 font-mono text-[9px] tracking-[0.16em] text-[#D4824E]">
+            <span className="shrink-0 text-[#D4824E]">
               {project.code}
             </span>
           </div>

@@ -289,7 +289,7 @@ export function HeroCadCanvas({ scrollRef, renderMode, inView }: HeroCadCanvasPr
           toneMappingExposure: 0.96,
         }}
       >
-        <color attach="background" args={["#080808"]} />
+        <color attach="background" args={["#08090C"]} />
         <CameraRig />
 
         {/* Dramatic Cinema Softbox Strips (dark interior for deep metallic contrast) */}
