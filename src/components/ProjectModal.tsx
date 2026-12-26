@@ -30,8 +30,8 @@ const CadThreeViewport = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-full w-full items-center justify-center bg-[#08090C]">
-        <div className="h-8 w-8 animate-spin rounded-[2px] border border-[#1A1D24] border-t-[#D4824E]" />
+      <div className="flex h-full w-full items-center justify-center bg-[var(--elevated)]">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[var(--border)] border-t-[#FF4F17]" />
       </div>
     ),
   }
@@ -78,7 +78,9 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
       } else if (!show3D && e.key === "ArrowRight") {
         setActiveIndex((i) => (i + 1) % project.media.length);
       } else if (!show3D && e.key === "ArrowLeft") {
-        setActiveIndex((i) => (i - 1 + project.media.length) % project.media.length);
+        setActiveIndex(
+          (i) => (i - 1 + project.media.length) % project.media.length
+        );
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -89,7 +91,9 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
     };
   }, [project, onClose, zoomed, show3D, smoothScroll]);
 
-  const activeMedia = project ? project.media[activeIndex] ?? project.media[0] : null;
+  const activeMedia = project
+    ? project.media[activeIndex] ?? project.media[0]
+    : null;
   const waMessage = project
     ? encodeURIComponent(
         `Hello Zakaria, I reviewed your SolidWorks project "${project.title.en}" (${project.assemblyFile}) and would like to discuss a similar opportunity.`
@@ -113,30 +117,30 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
           onClick={onClose}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-3 backdrop-blur-lg sm:p-6"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-3 backdrop-blur-lg sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-label={project.title[lang]}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.98, y: 12 }}
+            initial={{ opacity: 0, scale: 0.96, y: 14 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.98, y: 12 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
+            exit={{ opacity: 0, scale: 0.96, y: 14 }}
+            transition={{ type: "spring", stiffness: 360, damping: 30 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-[2px] border border-[#1A1D24] bg-[#08090C] shadow-[0_32px_100px_rgba(0,0,0,0.9)]"
+            className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] shadow-[0_32px_100px_rgba(0,0,0,0.6)]"
           >
             {/* Header chrome */}
-            <div className="flex shrink-0 items-center justify-between border-b border-[#1A1D24] bg-[#0D0F14] px-4 py-4 sm:px-6">
+            <div className="flex shrink-0 items-center justify-between border-b border-[var(--border)] bg-[var(--elevated)]/70 px-5 py-4 sm:px-6">
               <div className="min-w-0 pr-3">
-                <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-medium tracking-[0.16em] text-[#D4824E] uppercase">
+                <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] font-semibold tracking-[0.16em] text-[#FF4F17] uppercase">
                   <span>{project.code}</span>
-                  <span className="text-[#1A1D24]">/</span>
-                  <span className="text-[#8A8F9B]">
+                  <span className="text-[var(--border)]">/</span>
+                  <span className="text-[var(--muted)]">
                     {t.projects.modal.assemblyLabel}: {project.assemblyFile}
                   </span>
                 </div>
-                <h3 className="mt-1 truncate font-display text-lg font-bold tracking-[-0.03em] text-[#F5F5F5] sm:text-xl">
+                <h3 className="mt-1 truncate font-display text-lg font-bold tracking-[-0.03em] text-[var(--ink)] sm:text-xl">
                   {project.title[lang]}
                 </h3>
               </div>
@@ -145,24 +149,33 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                 type="button"
                 onClick={onClose}
                 aria-label={t.projects.modal.close}
-                className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[2px] border border-[#1A1D24] bg-[#08090C] text-[#C8CED6] transition-colors hover:border-[#D4824E] hover:text-[#D4824E]"
+                className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] transition-colors hover:border-[#FF4F17] hover:text-[#FF4F17]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Scrollable body */}
-            <div className="overflow-y-auto px-4 py-5 sm:px-6 sm:py-6" data-lenis-prevent>
+            <div
+              className="overflow-y-auto px-5 py-5 sm:px-6 sm:py-6"
+              data-lenis-prevent
+            >
               {/* Main Media / Live 3D Viewer */}
-              <div className="overflow-hidden rounded-[2px] border border-[#1A1D24] bg-[#0D0F14]">
+              <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--elevated)]">
                 {show3D ? (
                   <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1A1D24] bg-[#08090C] px-3 py-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface)] px-3 py-2">
                       <div className="flex flex-wrap items-center gap-1">
                         {(
                           [
-                            { id: "metallic", label: t.workstation.shaders.metallic },
-                            { id: "wireframe", label: t.workstation.shaders.wireframe },
+                            {
+                              id: "metallic",
+                              label: t.workstation.shaders.metallic,
+                            },
+                            {
+                              id: "wireframe",
+                              label: t.workstation.shaders.wireframe,
+                            },
                             { id: "xray", label: t.workstation.shaders.xray },
                             { id: "fea", label: t.workstation.shaders.fea },
                           ] as { id: ShaderMode; label: string }[]
@@ -171,13 +184,15 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                             key={sh.id}
                             type="button"
                             onClick={() => setShaderMode(sh.id)}
-                            className={`inline-flex cursor-pointer items-center gap-1 rounded-[2px] px-2.5 py-1 font-mono text-[11px] font-medium uppercase transition-colors ${
+                            className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1 font-mono text-[10px] font-semibold uppercase transition-colors ${
                               shaderMode === sh.id
-                                ? "bg-[#D4824E] text-[#08090C]"
-                                : "text-[#8A8F9B] hover:text-[#F5F5F5]"
+                                ? "bg-[#FF4F17] text-white"
+                                : "text-[var(--muted)] hover:text-[var(--ink)]"
                             }`}
                           >
-                            {sh.id === "fea" && <Activity className="h-2.5 w-2.5" />}
+                            {sh.id === "fea" && (
+                              <Activity className="h-2.5 w-2.5" />
+                            )}
                             <span>{sh.label}</span>
                           </button>
                         ))}
@@ -185,8 +200,8 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
 
                       {project.modelKind !== "stl-mesh" && (
                         <div className="flex items-center gap-2.5">
-                          <Sliders className="h-3 w-3 text-[#D4824E]" />
-                          <span className="font-mono text-[11px] tracking-wider text-[#8A8F9B] uppercase">
+                          <Sliders className="h-3 w-3 text-[#FF4F17]" />
+                          <span className="font-mono text-[10px] tracking-wider text-[var(--muted)] uppercase">
                             {t.workstation.controls.explode}
                           </span>
                           <input
@@ -194,17 +209,19 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                             min={0}
                             max={100}
                             value={Math.round(explode * 100)}
-                            onChange={(e) => setExplode(Number(e.target.value) / 100)}
+                            onChange={(e) =>
+                              setExplode(Number(e.target.value) / 100)
+                            }
                             className="cad-slider w-24 sm:w-32"
                           />
-                          <span className="w-9 text-right font-mono text-[11px] text-[#D4824E]">
+                          <span className="w-9 text-right font-mono text-[10px] font-bold text-[#FF4F17]">
                             {Math.round(explode * 100)}%
                           </span>
                         </div>
                       )}
                     </div>
 
-                    <div className="relative h-[340px] w-full sm:h-[420px]">
+                    <div className="relative h-[340px] w-full bg-[#08090C] sm:h-[420px]">
                       <CadThreeViewport
                         modelKind={project.modelKind}
                         stlUrl={project.stlUrl}
@@ -223,7 +240,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                     </div>
 
                     {project.modelKind !== "stl-mesh" && (
-                      <div className="flex flex-wrap items-center gap-1.5 border-t border-[#1A1D24] bg-[#08090C] px-3 py-2.5">
+                      <div className="flex flex-wrap items-center gap-1.5 border-t border-[var(--border)] bg-[var(--surface)] px-3 py-2.5">
                         {project.components.map((comp) => {
                           const hidden = hiddenIds.includes(comp.id);
                           return (
@@ -231,16 +248,16 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                               key={comp.id}
                               type="button"
                               onClick={() => togglePart(comp.id)}
-                              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border px-2.5 py-1 font-mono text-[11px] transition-colors ${
+                              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] font-medium transition-colors ${
                                 hidden
-                                  ? "border-[#1A1D24] bg-transparent text-[#8A8F9B]/45"
-                                  : "border-[#1A1D24] bg-[#0D0F14] text-[#F5F5F5] hover:border-[#D4824E]/50"
+                                  ? "border-[var(--border)] bg-transparent text-[var(--muted)]/50"
+                                  : "border-[var(--border)] bg-[var(--elevated)] text-[var(--ink)] hover:border-[#FF4F17]/50"
                               }`}
                             >
                               {hidden ? (
                                 <EyeOff className="h-3 w-3" />
                               ) : (
-                                <Eye className="h-3 w-3 text-[#D4824E]" />
+                                <Eye className="h-3 w-3 text-[#FF4F17]" />
                               )}
                               <span>{comp.name[lang]}</span>
                             </button>
@@ -251,7 +268,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                   </div>
                 ) : (
                   <>
-                    <div className="relative aspect-[16/9] w-full bg-[#0D0F14]">
+                    <div className="relative aspect-[16/9] w-full bg-[var(--elevated)]">
                       {activeMedia.type === "video" ? (
                         <video
                           key={activeMedia.src}
@@ -262,7 +279,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                           muted
                           loop
                           playsInline
-                          className="h-full w-full bg-[#0D0F14] object-contain"
+                          className="h-full w-full bg-[var(--elevated)] object-contain"
                         />
                       ) : (
                         <button
@@ -273,10 +290,10 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                           <img
                             src={activeMedia.src}
                             alt={activeMedia.caption[lang]}
-                            className="h-full w-full bg-[#0D0F14] object-contain"
+                            className="h-full w-full bg-[var(--elevated)] object-contain"
                           />
-                          <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-[2px] border border-[#1A1D24] bg-[#08090C]/90 px-3 py-1 font-mono text-[11px] font-medium text-[#F5F5F5]">
-                            <Maximize2 className="h-3 w-3 text-[#D4824E]" />
+                          <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)]/90 px-3 py-1 font-mono text-[10px] font-semibold text-[var(--ink)] shadow-sm">
+                            <Maximize2 className="h-3 w-3 text-[#FF4F17]" />
                             {t.projects.modal.zoomHint}
                           </span>
                         </button>
@@ -289,10 +306,12 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                             aria-label="Previous media"
                             onClick={() =>
                               setActiveIndex(
-                                (i) => (i - 1 + project.media.length) % project.media.length
+                                (i) =>
+                                  (i - 1 + project.media.length) %
+                                  project.media.length
                               )
                             }
-                            className="absolute top-1/2 left-3 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[2px] border border-[#1A1D24] bg-[#08090C]/90 text-[#F5F5F5] transition-colors hover:border-[#D4824E] hover:text-[#D4824E]"
+                            className="absolute top-1/2 left-3 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)]/90 text-[var(--ink)] shadow-md transition-colors hover:border-[#FF4F17] hover:text-[#FF4F17]"
                           >
                             <ChevronLeft className="h-4 w-4" />
                           </button>
@@ -300,9 +319,11 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                             type="button"
                             aria-label="Next media"
                             onClick={() =>
-                              setActiveIndex((i) => (i + 1) % project.media.length)
+                              setActiveIndex(
+                                (i) => (i + 1) % project.media.length
+                              )
                             }
-                            className="absolute top-1/2 right-3 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[2px] border border-[#1A1D24] bg-[#08090C]/90 text-[#F5F5F5] transition-colors hover:border-[#D4824E] hover:text-[#D4824E]"
+                            className="absolute top-1/2 right-3 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)]/90 text-[var(--ink)] shadow-md transition-colors hover:border-[#FF4F17] hover:text-[#FF4F17]"
                           >
                             <ChevronRight className="h-4 w-4" />
                           </button>
@@ -310,11 +331,11 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                       )}
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#1A1D24] bg-[#08090C] px-4 py-2.5">
-                      <span className="text-xs text-[#8A8F9B]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--surface)] px-4 py-2.5">
+                      <span className="text-xs text-[var(--muted)]">
                         {activeMedia.caption[lang]}
                       </span>
-                      <span className="shrink-0 font-mono text-[11px] font-medium tracking-[0.14em] text-[#D4824E] uppercase">
+                      <span className="shrink-0 rounded-full bg-[#FF4F17]/12 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-[0.12em] text-[#FF4F17] uppercase">
                         {activeMedia.badge[lang]}
                       </span>
                     </div>
@@ -322,18 +343,18 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                 )}
               </div>
 
-              {/* Media Switcher Tabs */}
-              <div className="mt-3.5 flex flex-wrap gap-2">
+              {/* Media Switcher Pills */}
+              <div className="mt-4 flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => setShow3D(true)}
-                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-[0.12em] uppercase transition-colors ${
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-4 py-1.5 font-mono text-[11px] font-semibold tracking-[0.1em] uppercase transition-colors ${
                     show3D
-                      ? "border-[#D4824E] bg-[#D4824E] text-[#08090C]"
-                      : "border-[#D4824E]/50 bg-[#D4824E]/10 text-[#D4824E] hover:bg-[#D4824E]/20"
+                      ? "border-[#FF4F17] bg-[#FF4F17] text-white"
+                      : "border-[#FF4F17]/40 bg-[#FF4F17]/10 text-[#FF4F17] hover:bg-[#FF4F17]/20"
                   }`}
                 >
-                  <Box className="h-3 w-3" />
+                  <Box className="h-3.5 w-3.5" />
                   <span>{t.workstation.viewModes.live3d}</span>
                 </button>
 
@@ -347,18 +368,18 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                         setShow3D(false);
                         setActiveIndex(idx);
                       }}
-                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border px-3 py-1.5 font-mono text-[11px] font-medium uppercase transition-colors ${
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase transition-colors ${
                         active
-                          ? "border-[#F5F5F5] bg-[#F5F5F5] text-[#08090C]"
-                          : "border-[#1A1D24] bg-[#0D0F14] text-[#8A8F9B] hover:border-[#F5F5F5]/30 hover:text-[#F5F5F5]"
+                          ? "border-[#0B0D12] bg-[#0B0D12] text-white"
+                          : "border-[var(--border)] bg-[var(--elevated)] text-[var(--muted)] hover:border-[#FF4F17]/50 hover:text-[var(--ink)]"
                       }`}
                     >
                       {m.type === "video" && (
                         <Play
                           className={`h-3 w-3 ${
                             active
-                              ? "fill-[#08090C] text-[#08090C]"
-                              : "fill-[#D4824E] text-[#D4824E]"
+                              ? "fill-white text-white"
+                              : "fill-[#FF4F17] text-[#FF4F17]"
                           }`}
                         />
                       )}
@@ -376,25 +397,25 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
               <div className="mt-8 grid gap-8 lg:grid-cols-12">
                 <div className="space-y-6 lg:col-span-7">
                   <div>
-                    <h4 className="font-mono text-[11px] font-medium tracking-[0.18em] text-[#D4824E] uppercase">
+                    <h4 className="font-mono text-[11px] font-semibold tracking-[0.18em] text-[#FF4F17] uppercase">
                       {t.projects.modal.challengeTitle}
                     </h4>
-                    <p className="mt-2.5 text-sm leading-relaxed text-[#C8CED6]">
+                    <p className="mt-2.5 text-sm leading-relaxed text-[var(--muted)]">
                       {project.challenge[lang]}
                     </p>
                   </div>
 
                   <div>
-                    <h4 className="font-mono text-[11px] font-medium tracking-[0.18em] text-[#D4824E] uppercase">
+                    <h4 className="font-mono text-[11px] font-semibold tracking-[0.18em] text-[#FF4F17] uppercase">
                       {t.projects.modal.dfmTitle}
                     </h4>
                     <ul className="mt-3 space-y-2.5">
                       {project.dfmHighlights[lang].map((point) => (
                         <li
                           key={point}
-                          className="flex items-start gap-2.5 text-sm leading-relaxed text-[#C8CED6]"
+                          className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--ink)]"
                         >
-                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
                           <span>{point}</span>
                         </li>
                       ))}
@@ -404,18 +425,20 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
 
                 {/* Spec Table + Deliverables */}
                 <div className="space-y-5 lg:col-span-5">
-                  <div className="rounded-[2px] border border-[#1A1D24] bg-[#0D0F14] p-4">
-                    <h4 className="font-mono text-[11px] font-medium tracking-[0.18em] text-[#C8CED6] uppercase">
+                  <div className="rounded-2xl border border-[var(--border)] bg-[var(--elevated)]/70 p-4">
+                    <h4 className="font-mono text-[11px] font-semibold tracking-[0.18em] text-[var(--ink)] uppercase">
                       {t.projects.modal.specsTitle}
                     </h4>
-                    <dl className="mt-3 divide-y divide-[#1A1D24]">
+                    <dl className="mt-3 divide-y divide-[var(--border)]">
                       {project.specs.map((spec) => (
                         <div
                           key={spec.label.en}
                           className="flex items-center justify-between gap-3 py-2 text-xs"
                         >
-                          <dt className="text-[#8A8F9B]">{spec.label[lang]}</dt>
-                          <dd className="text-right font-mono font-medium text-[#F5F5F5]">
+                          <dt className="text-[var(--muted)]">
+                            {spec.label[lang]}
+                          </dt>
+                          <dd className="text-right font-mono font-semibold text-[var(--ink)]">
                             {spec.value}
                           </dd>
                         </div>
@@ -423,14 +446,14 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                     </dl>
                   </div>
 
-                  <div className="rounded-[2px] border border-[#1A1D24] bg-[#0D0F14] p-4">
-                    <h4 className="font-mono text-[11px] font-medium tracking-[0.18em] text-[#D4824E] uppercase">
+                  <div className="rounded-2xl border border-[var(--border)] bg-[var(--elevated)]/70 p-4">
+                    <h4 className="font-mono text-[11px] font-semibold tracking-[0.18em] text-[#FF4F17] uppercase">
                       {t.projects.modal.deliverablesTitle}
                     </h4>
-                    <ul className="mt-3 space-y-1.5 font-mono text-[11px] text-[#8A8F9B]">
+                    <ul className="mt-3 space-y-1.5 font-mono text-[11px] text-[var(--muted)]">
                       {project.deliverables[lang].map((item) => (
                         <li key={item} className="flex items-center gap-2">
-                          <span className="h-1 w-1 shrink-0 bg-[#D4824E]" />
+                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#FF4F17]" />
                           <span>{item}</span>
                         </li>
                       ))}
@@ -443,7 +466,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                         href={project.drawingPdfUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-2 rounded-[2px] border border-[#F5F5F5] bg-[#F5F5F5] px-4 py-3 font-mono text-[11px] font-semibold tracking-[0.12em] text-[#08090C] uppercase transition-colors hover:border-[#D4824E] hover:bg-[#D4824E]"
+                        className="inline-flex items-center justify-center gap-2 rounded-full bg-[#0B0D12] px-4 py-3 font-mono text-[11px] font-semibold tracking-[0.12em] text-white uppercase transition-all hover:scale-[1.02] hover:bg-[#FF4F17]"
                       >
                         <FileText className="h-4 w-4" />
                         <span>{t.projects.modal.openDrawing}</span>
@@ -453,7 +476,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                       href={`${CONTACT.whatsappHref}?text=${waMessage}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 rounded-[2px] border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 font-mono text-[11px] font-semibold tracking-[0.12em] text-emerald-400 uppercase transition-colors hover:bg-emerald-500/20"
+                      className="inline-flex items-center justify-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/12 px-4 py-3 font-mono text-[11px] font-semibold tracking-[0.12em] text-emerald-600 uppercase transition-colors hover:bg-emerald-500/20"
                     >
                       <MessageCircle className="h-4 w-4" />
                       <span>{t.projects.modal.whatsappSimilar}</span>
@@ -475,12 +498,12 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                   e.stopPropagation();
                   setZoomed(false);
                 }}
-                className="fixed inset-0 z-[110] flex cursor-zoom-out items-center justify-center bg-black/95 p-4"
+                className="fixed inset-0 z-[110] flex cursor-zoom-out items-center justify-center bg-black/92 p-4"
               >
                 <img
                   src={activeMedia.src}
                   alt={activeMedia.caption[lang]}
-                  className="max-h-[92vh] max-w-[94vw] rounded-[2px] bg-[#0D0F14] object-contain shadow-2xl"
+                  className="max-h-[92vh] max-w-[94vw] rounded-2xl bg-[var(--elevated)] object-contain shadow-2xl"
                 />
                 <button
                   type="button"
@@ -489,7 +512,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                     setZoomed(false);
                   }}
                   aria-label="Close zoom"
-                  className="fixed top-4 right-4 flex h-10 w-10 cursor-pointer items-center justify-center rounded-[2px] border border-[#1A1D24] bg-[#0D0F14] text-[#F5F5F5] shadow-lg"
+                  className="fixed top-4 right-4 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-[#0B0D12] text-white shadow-lg"
                 >
                   <X className="h-5 w-5" />
                 </button>

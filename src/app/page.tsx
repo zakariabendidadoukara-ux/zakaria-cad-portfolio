@@ -11,7 +11,7 @@ export default function HomePage() {
     <>
       <BlueprintGrid />
       <Navbar />
-      <main className="relative z-10 bg-[#08090C]">
+      <main className="relative z-10 bg-transparent">
         <PortfolioShell />
         <CapabilitiesSection />
         <CredentialsSection />

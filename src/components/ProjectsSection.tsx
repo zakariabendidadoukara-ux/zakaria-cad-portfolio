@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight, FileText } from "lucide-react";
@@ -27,9 +28,9 @@ interface ProjectsSectionProps {
 
 const EDITORIAL_SPANS = [
   "lg:col-span-7",
-  "lg:col-span-5 lg:mt-20",
+  "lg:col-span-5 lg:mt-16",
   "lg:col-span-5",
-  "lg:col-span-7 lg:mt-20",
+  "lg:col-span-7 lg:mt-16",
 ];
 
 export function ProjectsSection({ onLoadInStudio }: ProjectsSectionProps) {
@@ -55,14 +56,21 @@ export function ProjectsSection({ onLoadInStudio }: ProjectsSectionProps) {
     const root = sectionRef.current;
     if (!root) return;
 
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
     const rows = root.querySelectorAll<HTMLElement>("[data-project-row]");
-    const headerItems = root.querySelectorAll<HTMLElement>("[data-projects-header-stagger]");
+    const headerItems = root.querySelectorAll<HTMLElement>(
+      "[data-projects-header-stagger]"
+    );
 
     if (prefersReduced) {
       gsap.set(headerItems, { opacity: 1, y: 0 });
       rows.forEach((row) => {
-        gsap.set(row.querySelectorAll("[data-project-stagger]"), { opacity: 1, y: 0 });
+        gsap.set(row.querySelectorAll("[data-project-stagger]"), {
+          opacity: 1,
+          y: 0,
+        });
       });
       return;
     }
@@ -97,8 +105,8 @@ export function ProjectsSection({ onLoadInStudio }: ProjectsSectionProps) {
           {
             y: 0,
             opacity: 1,
-            duration: 0.8,
-            stagger: 0.075,
+            duration: 0.75,
+            stagger: 0.07,
             ease: "power3.out",
             clearProps: "transform,opacity",
             scrollTrigger: {
@@ -122,35 +130,38 @@ export function ProjectsSection({ onLoadInStudio }: ProjectsSectionProps) {
     <section
       id="projects"
       ref={sectionRef}
-      className="relative border-b border-[#1A1D24] bg-[#08090C] py-28 sm:py-36"
+      className="relative bg-transparent py-24 sm:py-32"
     >
       <CursorPreview project={hovered} />
 
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
-        {/* Swiss Editorial Section Header */}
-        <div className="flex flex-col justify-between gap-10 border-b border-[#1A1D24] pb-12 lg:flex-row lg:items-end">
+        {/* Header */}
+        <div className="flex flex-col justify-between gap-8 border-b border-[var(--border)] pb-10 lg:flex-row lg:items-end">
           <div className="max-w-3xl">
             <p
               data-projects-header-stagger
-              className="mb-4 font-mono text-[11px] font-medium tracking-[0.18em] text-[#D4824E] uppercase"
+              className="mb-3 font-mono text-[11px] font-semibold tracking-[0.18em] text-[#FF4F17] uppercase"
             >
               {t.projects.eyebrow}
             </p>
             <MaskedTextReveal
               as="h2"
               lines={[t.projects.title]}
-              className="font-display text-[clamp(2.2rem,5vw,4.2rem)] font-bold leading-[0.92] tracking-[-0.04em] text-[#F5F5F5]"
+              className="font-display text-[clamp(2.2rem,5vw,4.2rem)] font-bold leading-[0.92] tracking-[-0.04em] text-[var(--ink)]"
             />
             <p
               data-projects-header-stagger
-              className="mt-6 max-w-xl text-sm leading-relaxed text-[#8A8F9B] sm:text-[15px]"
+              className="mt-5 max-w-xl text-sm leading-relaxed text-[var(--muted)] sm:text-[15px]"
             >
               {t.projects.subtitle}
             </p>
           </div>
 
-          {/* Crisp 2px Architectural Filter Tabs */}
-          <div data-projects-header-stagger className="flex flex-wrap gap-2">
+          {/* Animated Framer Motion Filter Pill Bar */}
+          <div
+            data-projects-header-stagger
+            className="inline-flex flex-wrap gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)]/90 p-1 shadow-sm backdrop-blur-md"
+          >
             {filterOptions.map((opt) => {
               const active = filter === opt.value;
               return (
@@ -158,12 +169,19 @@ export function ProjectsSection({ onLoadInStudio }: ProjectsSectionProps) {
                   key={opt.value}
                   type="button"
                   onClick={() => setFilter(opt.value)}
-                  className={`cursor-pointer rounded-[2px] border px-3.5 py-2 font-mono text-[11px] font-medium tracking-[0.12em] uppercase transition-colors ${
+                  className={`relative z-10 cursor-pointer rounded-full px-4 py-2 font-mono text-[11px] font-semibold tracking-[0.1em] uppercase transition-colors ${
                     active
-                      ? "border-[#F5F5F5] bg-[#F5F5F5] text-[#08090C]"
-                      : "border-[#1A1D24] bg-transparent text-[#8A8F9B] hover:border-[#F5F5F5]/40 hover:text-[#F5F5F5]"
+                      ? "text-white"
+                      : "text-[var(--muted)] hover:text-[var(--ink)]"
                   }`}
                 >
+                  {active && (
+                    <motion.span
+                      layoutId="projectFilterPill"
+                      transition={{ type: "spring", stiffness: 430, damping: 32 }}
+                      className="absolute inset-0 -z-10 rounded-full bg-[#FF4F17]"
+                    />
+                  )}
                   {opt.label}
                 </button>
               );
@@ -171,8 +189,8 @@ export function ProjectsSection({ onLoadInStudio }: ProjectsSectionProps) {
           </div>
         </div>
 
-        {/* Asymmetric 12-Column Editorial Grid — GSAP Staggered Line Reveals */}
-        <div className="mt-16 grid grid-cols-1 gap-y-16 lg:grid-cols-12 lg:gap-x-10 lg:gap-y-24">
+        {/* Asymmetric 12-Column Editorial Card Grid */}
+        <div className="mt-14 grid grid-cols-1 gap-y-12 lg:grid-cols-12 lg:gap-x-9 lg:gap-y-16">
           {visibleProjects.map((project, idx) => {
             const spanClass =
               filter === "all"
@@ -184,95 +202,97 @@ export function ProjectsSection({ onLoadInStudio }: ProjectsSectionProps) {
                 : "aspect-[4/3]";
 
             return (
-              <article
+              <motion.article
                 key={project.id}
                 data-project-row
+                whileHover={{ y: -6 }}
+                transition={{ type: "spring", stiffness: 320, damping: 24 }}
                 onMouseEnter={() => setHovered(project)}
                 onMouseLeave={() => setHovered(null)}
-                className={`group flex flex-col ${spanClass}`}
+                className={`group flex flex-col overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)]/95 p-5 shadow-[var(--shadow-card)] backdrop-blur-sm transition-colors hover:border-[#FF4F17]/50 sm:p-6 ${spanClass}`}
               >
-                {/* Clean Swiss Architectural Frame */}
+                {/* Frame */}
                 <div
                   data-project-stagger
-                  className="overflow-hidden rounded-[2px] border border-[#1A1D24] bg-[#0D0F14] transition-colors duration-300 group-hover:border-[#D4824E]/50"
+                  className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--elevated)]"
                 >
-                  <div className="flex items-center justify-between gap-3 border-b border-[#1A1D24] px-4 py-2.5 font-mono text-[11px] tracking-[0.14em] uppercase">
-                    <span className="truncate text-[#F5F5F5]">
-                      <span className="text-[#D4824E]">{project.code}</span>
-                      <span className="mx-2 text-[#1A1D24]">/</span>
-                      <span className="text-[#8A8F9B]">{project.assemblyFile}</span>
+                  <div className="flex items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface)]/70 px-4 py-2.5 font-mono text-[11px] tracking-[0.12em] uppercase">
+                    <span className="truncate text-[var(--ink)]">
+                      <span className="font-bold text-[#FF4F17]">{project.code}</span>
+                      <span className="mx-2 text-[var(--border)]">/</span>
+                      <span className="text-[var(--muted)]">{project.assemblyFile}</span>
                     </span>
-                    <span className="shrink-0 text-[#8A8F9B]">{project.year}</span>
+                    <span className="shrink-0 text-[var(--muted)]">{project.year}</span>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => setSelected(project)}
-                    className={`relative block w-full cursor-pointer overflow-hidden bg-[#0D0F14] text-left ${aspectClass}`}
+                    className={`relative block w-full cursor-pointer overflow-hidden bg-[var(--elevated)] text-left ${aspectClass}`}
                   >
                     <img
                       src={project.coverImage}
                       alt={project.title[lang]}
-                      className="h-full w-full object-cover opacity-92 transition-transform duration-700 ease-out group-hover:scale-[1.03] group-hover:opacity-100"
+                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                     />
                   </button>
                 </div>
 
-                {/* Editorial Metadata */}
+                {/* Metadata */}
                 <h3
                   data-project-stagger
                   onClick={() => setSelected(project)}
-                  className="mt-6 cursor-pointer font-display text-2xl font-bold leading-[1.02] tracking-[-0.03em] text-[#F5F5F5] transition-colors group-hover:text-[#D4824E] sm:text-[1.85rem]"
+                  className="mt-6 cursor-pointer font-display text-2xl font-bold leading-[1.02] tracking-[-0.03em] text-[var(--ink)] transition-colors group-hover:text-[#FF4F17] sm:text-[1.8rem]"
                 >
                   {project.title[lang]}
                 </h3>
 
                 <div data-project-stagger>
-                  <p className="mt-2 font-mono text-[11px] tracking-[0.06em] text-[#8A8F9B] uppercase">
+                  <p className="mt-2 font-mono text-[11px] tracking-[0.06em] text-[var(--muted)] uppercase">
                     {project.subtitle[lang]}
                   </p>
-                  <p className="mt-4 text-sm leading-relaxed text-[#8A8F9B]">
+                  <p className="mt-3.5 text-sm leading-relaxed text-[var(--muted)]">
                     {project.summary[lang]}
                   </p>
                 </div>
 
-                {/* Crisp 1px Hairline Spec Row */}
+                {/* Spec Strip */}
                 <div
                   data-project-stagger
-                  className="mt-6 grid grid-cols-3 divide-x divide-[#1A1D24] border-y border-[#1A1D24] py-4"
+                  className="mt-6 grid grid-cols-3 divide-x divide-[var(--border)] rounded-2xl border border-[var(--border)] bg-[var(--elevated)]/65 py-3.5"
                 >
-                  <div className="pr-3">
-                    <div className="font-mono text-[11px] tracking-[0.12em] text-[#8A8F9B] uppercase">
+                  <div className="px-3.5">
+                    <div className="font-mono text-[10px] tracking-[0.12em] text-[var(--muted)] uppercase">
                       {t.projects.partsLabel}
                     </div>
-                    <div className="mt-1 font-mono text-xs font-medium text-[#F5F5F5]">
+                    <div className="mt-1 font-mono text-xs font-semibold text-[var(--ink)]">
                       {project.partsCount}
                     </div>
                   </div>
-                  <div className="px-3">
-                    <div className="font-mono text-[11px] tracking-[0.12em] text-[#8A8F9B] uppercase">
+                  <div className="px-3.5">
+                    <div className="font-mono text-[10px] tracking-[0.12em] text-[var(--muted)] uppercase">
                       {t.projects.massLabel}
                     </div>
-                    <div className="mt-1 font-mono text-xs font-medium text-[#D4824E]">
+                    <div className="mt-1 font-mono text-xs font-semibold text-[#FF4F17]">
                       {project.massOrSize}
                     </div>
                   </div>
-                  <div className="pl-3">
-                    <div className="font-mono text-[11px] tracking-[0.12em] text-[#8A8F9B] uppercase">
+                  <div className="px-3.5">
+                    <div className="font-mono text-[10px] tracking-[0.12em] text-[var(--muted)] uppercase">
                       {t.projects.standardLabel}
                     </div>
-                    <div className="mt-1 font-mono text-xs font-medium text-[#F5F5F5]">
+                    <div className="mt-1 font-mono text-xs font-semibold text-[var(--ink)]">
                       {project.standard}
                     </div>
                   </div>
                 </div>
 
-                {/* Crisp 2px Architectural Actions */}
-                <div data-project-stagger className="mt-6 flex flex-wrap items-center gap-3">
+                {/* Actions */}
+                <div data-project-stagger className="mt-6 flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
                     onClick={() => setSelected(project)}
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] border border-[#F5F5F5] bg-[#F5F5F5] px-5 py-2.5 font-mono text-[11px] font-semibold tracking-[0.12em] text-[#08090C] uppercase transition-colors hover:border-[#D4824E] hover:bg-[#D4824E]"
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#0B0D12] px-5 py-2.5 font-mono text-[11px] font-semibold tracking-[0.12em] text-white uppercase transition-all hover:scale-[1.03] hover:bg-[#FF4F17]"
                   >
                     <span>{t.projects.inspectBtn}</span>
                     <ArrowUpRight className="h-3.5 w-3.5" />
@@ -293,19 +313,19 @@ export function ProjectsSection({ onLoadInStudio }: ProjectsSectionProps) {
                       href={project.drawingPdfUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-[2px] border border-[#1A1D24] px-4 py-2.5 font-mono text-[11px] font-medium tracking-[0.12em] text-[#C8CED6] uppercase transition-colors hover:border-[#D4824E] hover:text-[#D4824E]"
+                      className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 font-mono text-[11px] font-semibold tracking-[0.12em] text-[var(--ink)] uppercase transition-colors hover:border-[#FF4F17] hover:text-[#FF4F17]"
                     >
-                      <FileText className="h-3.5 w-3.5 text-[#D4824E]" />
+                      <FileText className="h-3.5 w-3.5 text-[#FF4F17]" />
                       <span>{t.projects.drawingBtn}</span>
                     </a>
                   )}
                 </div>
-              </article>
+              </motion.article>
             );
           })}
         </div>
 
-        {/* Interactive Split Compare Slider: Assembled ↔ Exploded */}
+        {/* Interactive Split Compare Slider */}
         <CadCompareSlider />
       </div>
 

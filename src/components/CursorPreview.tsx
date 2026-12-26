@@ -27,8 +27,8 @@ export function CursorPreview({ project }: CursorPreviewProps) {
     const el = wrapperRef.current;
     if (!el) return;
 
-    const xTo = gsap.quickTo(el, "x", { duration: 0.35, ease: "power3.out" });
-    const yTo = gsap.quickTo(el, "y", { duration: 0.35, ease: "power3.out" });
+    const xTo = gsap.quickTo(el, "x", { duration: 0.32, ease: "power3.out" });
+    const yTo = gsap.quickTo(el, "y", { duration: 0.32, ease: "power3.out" });
 
     const onMove = (e: PointerEvent) => {
       const offsetX = e.clientX + 26 + 300 > window.innerWidth ? -326 : 26;
@@ -47,14 +47,14 @@ export function CursorPreview({ project }: CursorPreviewProps) {
     <div
       ref={wrapperRef}
       aria-hidden="true"
-      className={`pointer-events-none fixed top-0 left-0 z-40 hidden w-[300px] overflow-hidden rounded-[2px] border border-[#1A1D24] bg-[#0D0F14]/95 shadow-[0_24px_60px_rgba(0,0,0,0.75)] backdrop-blur-md transition-opacity duration-200 lg:block ${
+      className={`pointer-events-none fixed top-0 left-0 z-40 hidden w-[300px] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]/95 shadow-[var(--shadow-card)] backdrop-blur-md transition-opacity duration-200 lg:block ${
         project ? "opacity-100" : "opacity-0"
       }`}
       style={{ willChange: "transform" }}
     >
       {project && (
         <>
-          <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#08090C]">
+          <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--elevated)]">
             {project.coverVideo ? (
               <video
                 key={project.coverVideo}
@@ -74,11 +74,11 @@ export function CursorPreview({ project }: CursorPreviewProps) {
               />
             )}
           </div>
-          <div className="flex items-center justify-between gap-2 border-t border-[#1A1D24] px-3 py-2 font-mono text-[11px] uppercase">
-            <span className="truncate text-[#F5F5F5]">
+          <div className="flex items-center justify-between gap-2 border-t border-[var(--border)] px-3.5 py-2.5 font-mono text-[10px] uppercase">
+            <span className="truncate font-medium text-[var(--ink)]">
               {project.assemblyFile}
             </span>
-            <span className="shrink-0 text-[#D4824E]">
+            <span className="shrink-0 rounded-full bg-[#FF4F17]/12 px-2 py-0.5 font-bold text-[#FF4F17]">
               {project.code}
             </span>
           </div>

@@ -11,6 +11,7 @@ import {
 } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
+import type { PortfolioTheme } from "./ThemeContext";
 
 export type HeroRenderMode = "metallic" | "wireframe";
 
@@ -26,6 +27,7 @@ interface HeroCadCanvasProps {
   scrollRef: React.MutableRefObject<HeroScrollState>;
   renderMode: HeroRenderMode;
   inView: boolean;
+  theme: PortfolioTheme;
 }
 
 const EXPLODE_VECTORS: Record<string, [number, number, number]> = {
@@ -66,7 +68,6 @@ function createBrushedMetalTexture(): THREE.CanvasTexture | null {
   ctx.fillStyle = "rgb(218, 218, 218)";
   ctx.fillRect(0, 0, size, size);
 
-  // Subtle horizontal brushed machining streaks (deterministic LCG)
   let seed = 4219;
   const rand = () => {
     seed = (seed * 1664525 + 1013904223) >>> 0;
@@ -128,7 +129,6 @@ export function sampleCameraChoreography(p: number) {
       stage: 1 as const,
     };
   }
-  // Stage 2: elevated pullback keeping full exploded assembly & gripper centered with margin
   const t = easeInOutCubic((clamped - 0.65) / 0.35);
   return {
     azimuth: lerp(1.65, 3.45, t),
@@ -151,9 +151,11 @@ interface PartEntry {
 function ChoreographedRig({
   scrollRef,
   renderMode,
+  theme,
 }: {
   scrollRef: React.MutableRefObject<HeroScrollState>;
   renderMode: HeroRenderMode;
+  theme: PortfolioTheme;
 }) {
   const gltf = useGLTF("/models/hero-cad.glb", "/draco/");
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
@@ -173,133 +175,157 @@ function ChoreographedRig({
   const brushedTex = useMemo(() => createBrushedMetalTexture(), []);
 
   const wireMats = useMemo(() => {
-    const structMat = new THREE.MeshBasicMaterial({
+    const structLight = new THREE.MeshBasicMaterial({
+      color: 0x1e2430,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.62,
+    });
+    const accentLight = new THREE.MeshBasicMaterial({
+      color: 0xff4f17,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.95,
+    });
+    const structDark = new THREE.MeshBasicMaterial({
       color: 0x94a3b8,
       wireframe: true,
       transparent: true,
       opacity: 0.72,
     });
-    const accentMat = new THREE.MeshBasicMaterial({
-      color: 0xd4824e,
+    const accentDark = new THREE.MeshBasicMaterial({
+      color: 0xff5a26,
       wireframe: true,
       transparent: true,
-      opacity: 0.92,
+      opacity: 0.94,
     });
-    return { structMat, accentMat };
+    return { structLight, accentLight, structDark, accentDark };
   }, []);
 
-  const { clonedScene, partEntries, sunEntry, planetsEntry, baseScale, yOffset, createdMats } =
-    useMemo(() => {
-      const sceneClone = gltf.scene.clone(true);
-      sceneClone.updateMatrixWorld(true);
+  const {
+    clonedScene,
+    partEntries,
+    sunEntry,
+    planetsEntry,
+    baseScale,
+    yOffset,
+    createdMats,
+  } = useMemo(() => {
+    const sceneClone = gltf.scene.clone(true);
+    sceneClone.updateMatrixWorld(true);
 
-      const box = new THREE.Box3().setFromObject(sceneClone);
-      const dim = new THREE.Vector3();
-      box.getSize(dim);
-      const maxDim = Math.max(dim.x, dim.y, dim.z, 0.001);
-      const scale = 2.4 / maxDim;
-      const minY = box.min.y * scale;
+    const box = new THREE.Box3().setFromObject(sceneClone);
+    const dim = new THREE.Vector3();
+    box.getSize(dim);
+    const maxDim = Math.max(dim.x, dim.y, dim.z, 0.001);
+    const scale = 2.4 / maxDim;
+    const minY = box.min.y * scale;
 
-      const entries: PartEntry[] = [];
-      const matPool: THREE.Material[] = [];
-      let sun: PartEntry | null = null;
-      let planets: PartEntry | null = null;
+    const entries: PartEntry[] = [];
+    const matPool: THREE.Material[] = [];
+    let sun: PartEntry | null = null;
+    let planets: PartEntry | null = null;
 
-      sceneClone.traverse((child) => {
-        if ((child as THREE.Mesh).isMesh) {
-          const mesh = child as THREE.Mesh;
-          mesh.castShadow = true;
-          mesh.receiveShadow = true;
+    sceneClone.traverse((child) => {
+      if ((child as THREE.Mesh).isMesh) {
+        const mesh = child as THREE.Mesh;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
 
-          const isCopper = COPPER_PARTS.test(mesh.name);
-          const isDarkAl = DARK_ANODIZED_PARTS.test(mesh.name);
+        const isCopper = COPPER_PARTS.test(mesh.name);
+        const isDarkAl = DARK_ANODIZED_PARTS.test(mesh.name);
 
-          let pbrMat: THREE.MeshStandardMaterial;
-          if (isDarkAl) {
-            // Matte dark anodized aluminum (metalness 0.85, roughness 0.35)
-            pbrMat = new THREE.MeshStandardMaterial({
-              name: "KeyShot_DarkAnodizedAl",
-              color: 0x262c36,
-              metalness: 0.85,
-              roughness: 0.35,
-              envMapIntensity: 1.25,
-              roughnessMap: brushedTex ?? undefined,
-            });
-          } else if (isCopper) {
-            // Precision machined copper accent
-            pbrMat = new THREE.MeshStandardMaterial({
-              name: "KeyShot_MachinedCopper",
-              color: 0xdc834b,
-              metalness: 0.95,
-              roughness: 0.2,
-              envMapIntensity: 1.5,
-              roughnessMap: brushedTex ?? undefined,
-            });
-          } else {
-            // Brushed steel shafts / bearings / gears / jaws (metalness 0.95, roughness 0.20)
-            pbrMat = new THREE.MeshStandardMaterial({
-              name: "KeyShot_BrushedSteel",
-              color: 0xd2d8e0,
-              metalness: 0.95,
-              roughness: 0.2,
-              envMapIntensity: 1.45,
-              roughnessMap: brushedTex ?? undefined,
-              bumpMap: brushedTex ?? undefined,
-              bumpScale: 0.0025,
-            });
-          }
-          mesh.material = pbrMat;
-          matPool.push(pbrMat);
-
-          const key = Object.keys(EXPLODE_VECTORS).find((k) => mesh.name.startsWith(k));
-          const vec = key ? EXPLODE_VECTORS[key] : [0, 0.2, 0];
-          const isAccent = isCopper || mesh.name.startsWith("Part_06_");
-
-          const entry: PartEntry = {
-            mesh,
-            basePos: mesh.position.clone(),
-            explodeVec: new THREE.Vector3(vec[0], vec[1], vec[2]),
-            origMat: pbrMat,
-            isAccent,
-          };
-          entries.push(entry);
-
-          if (mesh.name.startsWith("Part_05_")) sun = entry;
-          if (mesh.name.startsWith("Part_06_")) planets = entry;
+        let pbrMat: THREE.MeshStandardMaterial;
+        if (isDarkAl) {
+          pbrMat = new THREE.MeshStandardMaterial({
+            name: "KeyShot_DarkAnodizedAl",
+            color: 0x222832,
+            metalness: 0.85,
+            roughness: 0.34,
+            envMapIntensity: 1.25,
+            roughnessMap: brushedTex ?? undefined,
+          });
+        } else if (isCopper) {
+          pbrMat = new THREE.MeshStandardMaterial({
+            name: "KeyShot_AnodizedOrangeCopper",
+            color: 0xea6a32,
+            metalness: 0.92,
+            roughness: 0.22,
+            envMapIntensity: 1.5,
+            roughnessMap: brushedTex ?? undefined,
+          });
+        } else {
+          pbrMat = new THREE.MeshStandardMaterial({
+            name: "KeyShot_BrushedSteel",
+            color: 0xd2d8e0,
+            metalness: 0.95,
+            roughness: 0.2,
+            envMapIntensity: 1.45,
+            roughnessMap: brushedTex ?? undefined,
+            bumpMap: brushedTex ?? undefined,
+            bumpScale: 0.0025,
+          });
         }
-      });
+        mesh.material = pbrMat;
+        matPool.push(pbrMat);
 
-      return {
-        clonedScene: sceneClone,
-        partEntries: entries,
-        sunEntry: sun as PartEntry | null,
-        planetsEntry: planets as PartEntry | null,
-        baseScale: scale,
-        yOffset: -minY,
-        createdMats: matPool,
-      };
-    }, [gltf.scene, brushedTex]);
+        const key = Object.keys(EXPLODE_VECTORS).find((k) =>
+          mesh.name.startsWith(k)
+        );
+        const vec = key ? EXPLODE_VECTORS[key] : [0, 0.2, 0];
+        const isAccent = isCopper || mesh.name.startsWith("Part_06_");
+
+        const entry: PartEntry = {
+          mesh,
+          basePos: mesh.position.clone(),
+          explodeVec: new THREE.Vector3(vec[0], vec[1], vec[2]),
+          origMat: pbrMat,
+          isAccent,
+        };
+        entries.push(entry);
+
+        if (mesh.name.startsWith("Part_05_")) sun = entry;
+        if (mesh.name.startsWith("Part_06_")) planets = entry;
+      }
+    });
+
+    return {
+      clonedScene: sceneClone,
+      partEntries: entries,
+      sunEntry: sun as PartEntry | null,
+      planetsEntry: planets as PartEntry | null,
+      baseScale: scale,
+      yOffset: -minY,
+      createdMats: matPool,
+    };
+  }, [gltf.scene, brushedTex]);
 
   useEffect(() => {
     return () => {
       createdMats.forEach((m) => m.dispose());
-      wireMats.structMat.dispose();
-      wireMats.accentMat.dispose();
+      wireMats.structLight.dispose();
+      wireMats.accentLight.dispose();
+      wireMats.structDark.dispose();
+      wireMats.accentDark.dispose();
       brushedTex?.dispose();
     };
   }, [createdMats, wireMats, brushedTex]);
 
   useEffect(() => {
+    const structMat =
+      theme === "light" ? wireMats.structLight : wireMats.structDark;
+    const accentMat =
+      theme === "light" ? wireMats.accentLight : wireMats.accentDark;
+
     for (const entry of partEntries) {
       if (renderMode === "wireframe") {
-        entry.mesh.material = entry.isAccent ? wireMats.accentMat : wireMats.structMat;
+        entry.mesh.material = entry.isAccent ? accentMat : structMat;
       } else {
         entry.mesh.material = entry.origMat;
       }
     }
-  }, [renderMode, partEntries, wireMats]);
+  }, [renderMode, theme, partEntries, wireMats]);
 
-  // Initialize camera exactly at current scroll keyframe
   useEffect(() => {
     const start = sampleCameraChoreography(scrollRef.current.progress);
     const dist = start.distance + (isCompact ? 1.35 : 0);
@@ -405,13 +431,19 @@ function FallbackFrame() {
   return (
     <mesh ref={meshRef} position={[0, 1.0, 0]}>
       <torusGeometry args={[0.42, 0.012, 16, 64, Math.PI * 1.35]} />
-      <meshBasicMaterial color="#D4824E" transparent opacity={0.65} />
+      <meshBasicMaterial color="#FF4F17" transparent opacity={0.75} />
     </mesh>
   );
 }
 
-export function HeroCadCanvas({ scrollRef, renderMode, inView }: HeroCadCanvasProps) {
+export function HeroCadCanvas({
+  scrollRef,
+  renderMode,
+  inView,
+  theme,
+}: HeroCadCanvasProps) {
   const isNarrow = typeof window !== "undefined" && window.innerWidth < 768;
+  const isLight = theme === "light";
 
   return (
     <div className="h-full w-full cursor-grab active:cursor-grabbing">
@@ -421,83 +453,81 @@ export function HeroCadCanvas({ scrollRef, renderMode, inView }: HeroCadCanvasPr
         camera={{ fov: 35, near: 0.1, far: 100, position: [-2.4, 2.5, 4.1] }}
         gl={{
           antialias: true,
-          alpha: true,
+          alpha: false,
           powerPreference: "high-performance",
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.08,
+          toneMappingExposure: isLight ? 1.12 : 1.08,
         }}
       >
-        <color attach="background" args={["#08090C"]} />
+        <color attach="background" args={[isLight ? "#ECECE6" : "#08090C"]} />
 
-        {/* KeyShot Procedural Studio Softbox Environment (zero external HDR downloads) */}
         <Environment resolution={512} frames={1}>
-          {/* Wide overhead studio diffuser */}
           <Lightformer
             form="rect"
-            intensity={2.4}
-            color="#F8FAFC"
+            intensity={isLight ? 3.1 : 2.4}
+            color="#FFFFFF"
             scale={[9, 3.2, 1]}
             position={[0, 6.5, 1.0]}
             rotation={[Math.PI / 2, 0, 0]}
           />
-          {/* Crisp directional right-front key softbox */}
           <Lightformer
             form="rect"
-            intensity={3.0}
+            intensity={isLight ? 3.4 : 3.0}
             color="#FFFFFF"
             scale={[3.2, 6.5, 1]}
             position={[5.5, 2.8, 4.8]}
             target={[0, 1.0, 0]}
           />
-          {/* High-contrast left-rear titanium rim strip */}
           <Lightformer
             form="rect"
-            intensity={3.8}
-            color="#DCE8F8"
+            intensity={isLight ? 3.2 : 3.8}
+            color={isLight ? "#F2F4F8" : "#DCE8F8"}
             scale={[2.6, 7.5, 1]}
             position={[-5.5, 3.2, -3.6]}
             target={[0, 1.0, 0]}
           />
-          {/* Warm right-rear rim accent strip */}
           <Lightformer
             form="rect"
             intensity={2.4}
-            color="#F0A875"
+            color="#FF8F66"
             scale={[2.2, 5.5, 1]}
             position={[4.6, 2.2, -4.5]}
             target={[0, 1.0, 0]}
           />
-          {/* Subtle studio bounce ring below */}
           <Lightformer
             form="ring"
-            intensity={0.75}
-            color="#4A5568"
+            intensity={isLight ? 1.2 : 0.75}
+            color={isLight ? "#CBD2DC" : "#4A5568"}
             scale={7}
             position={[0, -3.5, 2]}
             rotation={[-Math.PI / 2, 0, 0]}
           />
         </Environment>
 
-        {/* Focused Directional Key + Rim + Hemisphere Lighting */}
-        <hemisphereLight args={["#DCE6F5", "#141820", 0.55]} />
-        <directionalLight position={[5.5, 7.5, 5.0]} intensity={2.2} color="#F8FAFC" />
-        <directionalLight position={[-5.5, 4.2, -4.5]} intensity={2.6} color="#DCE8F8" />
-        <directionalLight position={[4.2, 2.5, -5.0]} intensity={1.45} color="#E8A87C" />
+        <hemisphereLight
+          args={[isLight ? "#FFFFFF" : "#DCE6F5", isLight ? "#C5C7C0" : "#141820", isLight ? 0.95 : 0.55]}
+        />
+        <directionalLight position={[5.5, 7.5, 5.0]} intensity={2.3} color="#FFFFFF" />
+        <directionalLight position={[-5.5, 4.2, -4.5]} intensity={2.4} color="#DCE8F8" />
+        <directionalLight position={[4.2, 2.5, -5.0]} intensity={1.5} color="#FF9466" />
 
         <Suspense fallback={<FallbackFrame />}>
-          <ChoreographedRig scrollRef={scrollRef} renderMode={renderMode} />
+          <ChoreographedRig
+            scrollRef={scrollRef}
+            renderMode={renderMode}
+            theme={theme}
+          />
         </Suspense>
 
-        {/* Pure infinite-obsidian soft contact shadow (zero hard plinth edge) */}
         <ContactShadows
           position={[0, -0.002, 0]}
-          opacity={0.78}
-          scale={5.8}
-          blur={2.8}
-          far={3.2}
+          opacity={isLight ? 0.36 : 0.48}
+          scale={4.6}
+          blur={isLight ? 3.0 : 3.8}
+          far={2.8}
           resolution={512}
           frames={1}
-          color="#000000"
+          color={isLight ? "#2A303B" : "#000000"}
         />
       </Canvas>
     </div>

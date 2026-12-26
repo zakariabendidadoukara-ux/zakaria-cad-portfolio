@@ -38,26 +38,26 @@ export function CadCompareSlider() {
   };
 
   return (
-    <div className="mt-28 overflow-hidden rounded-[2px] border border-[#1A1D24] bg-[#0D0F14]">
+    <div className="mt-20 overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)]/95 shadow-[var(--shadow-card)] backdrop-blur-sm">
       {/* Header bar */}
-      <div className="flex flex-col justify-between gap-4 border-b border-[#1A1D24] px-5 py-5 sm:flex-row sm:items-center sm:px-7">
+      <div className="flex flex-col justify-between gap-4 border-b border-[var(--border)] px-5 py-5 sm:flex-row sm:items-center sm:px-8">
         <div>
-          <p className="font-mono text-[11px] font-medium tracking-[0.18em] text-[#D4824E] uppercase">
+          <p className="font-mono text-[11px] font-semibold tracking-[0.18em] text-[#FF4F17] uppercase">
             {t.workstation.compare.eyebrow}
           </p>
-          <h3 className="mt-1.5 font-display text-xl font-bold tracking-[-0.03em] text-[#F5F5F5] sm:text-2xl">
+          <h3 className="mt-1 font-display text-xl font-bold tracking-[-0.03em] text-[var(--ink)] sm:text-2xl">
             {t.workstation.compare.title}
           </h3>
         </div>
 
-        <div className="inline-flex items-center gap-0.5 rounded-[2px] border border-[#1A1D24] bg-[#08090C] p-0.5">
+        <div className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--elevated)] p-1">
           <button
             type="button"
             onClick={() => setPresetId("cabinet")}
-            className={`cursor-pointer rounded-[1px] px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-[0.12em] uppercase transition-colors ${
+            className={`cursor-pointer rounded-full px-4 py-1.5 font-mono text-[11px] font-semibold tracking-[0.1em] uppercase transition-colors ${
               presetId === "cabinet"
-                ? "bg-[#F5F5F5] text-[#08090C]"
-                : "text-[#8A8F9B] hover:text-[#F5F5F5]"
+                ? "bg-[#0B0D12] text-white"
+                : "text-[var(--muted)] hover:text-[var(--ink)]"
             }`}
           >
             {t.workstation.compare.cabinetLabel}
@@ -65,10 +65,10 @@ export function CadCompareSlider() {
           <button
             type="button"
             onClick={() => setPresetId("robot")}
-            className={`cursor-pointer rounded-[1px] px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-[0.12em] uppercase transition-colors ${
+            className={`cursor-pointer rounded-full px-4 py-1.5 font-mono text-[11px] font-semibold tracking-[0.1em] uppercase transition-colors ${
               presetId === "robot"
-                ? "bg-[#F5F5F5] text-[#08090C]"
-                : "text-[#8A8F9B] hover:text-[#F5F5F5]"
+                ? "bg-[#0B0D12] text-white"
+                : "text-[var(--muted)] hover:text-[var(--ink)]"
             }`}
           >
             {t.workstation.compare.robotLabel}
@@ -93,45 +93,45 @@ export function CadCompareSlider() {
         onPointerCancel={() => {
           draggingRef.current = false;
         }}
-        className="relative aspect-[16/9] max-h-[480px] w-full cursor-ew-resize overflow-hidden bg-[#12151C] select-none touch-none"
+        className="relative aspect-[16/9] max-h-[480px] w-full cursor-ew-resize overflow-hidden bg-[var(--elevated)] select-none touch-none"
       >
         <img
           src={active.after}
           alt={`${active.filename} exploded`}
           draggable={false}
-          className="pointer-events-none absolute inset-0 h-full w-full bg-[#12151C] object-contain brightness-95"
+          className="pointer-events-none absolute inset-0 h-full w-full bg-[var(--elevated)] object-contain"
         />
 
         <div
-          className="pointer-events-none absolute inset-0 overflow-hidden bg-[#12151C]"
+          className="pointer-events-none absolute inset-0 overflow-hidden bg-[var(--elevated)]"
           style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
         >
           <img
             src={active.before}
             alt={`${active.filename} assembled`}
             draggable={false}
-            className="h-full w-full object-contain brightness-95"
+            className="h-full w-full object-contain"
           />
         </div>
 
-        {/* Crisp Copper Divider & Handle */}
+        {/* Vibrant Signal Orange Divider & Circular Handle */}
         <div
-          className="pointer-events-none absolute inset-y-0 z-20 w-px bg-[#D4824E]"
+          className="pointer-events-none absolute inset-y-0 z-20 w-[2px] bg-[#FF4F17]"
           style={{ left: `${position}%`, transform: "translateX(-50%)" }}
         >
-          <div className="absolute top-1/2 left-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[2px] border border-[#08090C] bg-[#D4824E] text-[#08090C] shadow-[0_8px_24px_rgba(0,0,0,0.65)]">
-            <MoveHorizontal className="h-4 w-4" />
+          <div className="absolute top-1/2 left-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-[#FF4F17] text-white shadow-[0_10px_28px_rgba(255,79,23,0.55)]">
+            <MoveHorizontal className="h-4.5 w-4.5" />
           </div>
         </div>
 
-        {/* Minimal corner labels */}
-        <span className="pointer-events-none absolute top-4 left-4 z-10 rounded-[2px] border border-[#1A1D24] bg-[#08090C]/85 px-2.5 py-1 font-mono text-[11px] font-medium tracking-[0.14em] text-[#F5F5F5] uppercase backdrop-blur-md">
+        {/* Labels */}
+        <span className="pointer-events-none absolute top-4 left-4 z-10 rounded-full border border-[var(--border)] bg-[var(--surface)]/90 px-3 py-1 font-mono text-[10px] font-semibold tracking-[0.14em] text-[var(--ink)] uppercase backdrop-blur-md">
           {t.workstation.compare.assembled}
         </span>
-        <span className="pointer-events-none absolute top-4 right-4 z-10 rounded-[2px] border border-[#D4824E]/40 bg-[#08090C]/85 px-2.5 py-1 font-mono text-[11px] font-medium tracking-[0.14em] text-[#D4824E] uppercase backdrop-blur-md">
+        <span className="pointer-events-none absolute top-4 right-4 z-10 rounded-full bg-[#FF4F17] px-3 py-1 font-mono text-[10px] font-semibold tracking-[0.14em] text-white uppercase shadow-md">
           {t.workstation.compare.exploded}
         </span>
-        <span className="pointer-events-none absolute bottom-4 left-1/2 z-10 -translate-x-1/2 rounded-[2px] border border-[#1A1D24] bg-[#08090C]/85 px-3 py-1 font-mono text-[11px] font-medium tracking-[0.14em] text-[#8A8F9B] backdrop-blur-md">
+        <span className="pointer-events-none absolute bottom-4 left-1/2 z-10 -translate-x-1/2 rounded-full border border-[var(--border)] bg-[var(--surface)]/90 px-3.5 py-1 font-mono text-[10px] font-medium tracking-[0.14em] text-[var(--muted)] backdrop-blur-md">
           {active.filename} · {Math.round(position)}%
         </span>
 
