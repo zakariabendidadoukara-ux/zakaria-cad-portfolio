@@ -3,7 +3,6 @@
 import React, { Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
-  ContactShadows,
   Environment,
   Lightformer,
   OrbitControls,
@@ -434,6 +433,59 @@ function ChoreographedRig({
   );
 }
 
+function SoftContactDisc({ isLight }: { isLight: boolean }) {
+  const shadowTex = useMemo(() => {
+    if (typeof document === "undefined") return null;
+    const size = 256;
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+
+    ctx.clearRect(0, 0, size, size);
+    const half = size / 2;
+    const grad = ctx.createRadialGradient(half, half, 0, half, half, half);
+    if (isLight) {
+      grad.addColorStop(0.0, "rgba(42, 38, 32, 0.24)");
+      grad.addColorStop(0.32, "rgba(42, 38, 32, 0.12)");
+      grad.addColorStop(0.62, "rgba(42, 38, 32, 0.03)");
+      grad.addColorStop(1.0, "rgba(42, 38, 32, 0.0)");
+    } else {
+      grad.addColorStop(0.0, "rgba(0, 0, 0, 0.52)");
+      grad.addColorStop(0.35, "rgba(0, 0, 0, 0.26)");
+      grad.addColorStop(0.68, "rgba(0, 0, 0, 0.06)");
+      grad.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
+    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.needsUpdate = true;
+    return tex;
+  }, [isLight]);
+
+  useEffect(() => {
+    return () => {
+      shadowTex?.dispose();
+    };
+  }, [shadowTex]);
+
+  if (!shadowTex) return null;
+
+  return (
+    <mesh position={[0, -0.002, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={-1}>
+      <planeGeometry args={[4.4, 4.4]} />
+      <meshBasicMaterial
+        map={shadowTex}
+        transparent
+        depthWrite={false}
+        toneMapped={false}
+      />
+    </mesh>
+  );
+}
+
 function FallbackFrame() {
   const meshRef = useRef<THREE.Mesh | null>(null);
   useFrame((_, dt) => {
@@ -538,16 +590,7 @@ export function HeroCadCanvas({
           />
         </Suspense>
 
-        <ContactShadows
-          position={[0, -0.002, 0]}
-          opacity={isLight ? 0.22 : 0.42}
-          scale={5.2}
-          blur={isLight ? 3.4 : 3.8}
-          far={2.8}
-          resolution={512}
-          frames={1}
-          color={isLight ? "#4A463E" : "#000000"}
-        />
+        <SoftContactDisc isLight={isLight} />
       </Canvas>
     </div>
   );

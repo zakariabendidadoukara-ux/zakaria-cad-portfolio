@@ -437,9 +437,9 @@ export function HeroSection3D() {
                     type="button"
                     data-active={idx === 0 ? "true" : "false"}
                     onClick={() => handleStageClick(stage.targetP, stage.exp)}
-                    className="cursor-pointer border-r border-[var(--border)] px-2 py-1.5 text-left font-mono text-[10px] tracking-[0.06em] uppercase transition-colors last:border-r-0 data-[active=true]:bg-[var(--ink)] data-[active=true]:text-[var(--bg)] data-[active=false]:text-[var(--muted)] hover:text-[var(--ink)]"
+                    className="cursor-pointer border-r border-[var(--border)] px-1.5 py-1.5 text-center font-mono text-[9.5px] tracking-[0.04em] uppercase transition-colors last:border-r-0 data-[active=true]:bg-[var(--ink)] data-[active=true]:text-[var(--bg)] data-[active=false]:text-[var(--muted)] hover:text-[var(--ink)] sm:px-2 sm:text-left sm:text-[10px] sm:tracking-[0.06em]"
                   >
-                    <span className="mr-1.5 opacity-70">{stage.code}</span>
+                    <span className="mr-1 hidden opacity-70 sm:inline">{stage.code}</span>
                     <span className="truncate">{stage.label}</span>
                   </button>
                 ))}
@@ -458,7 +458,7 @@ export function HeroSection3D() {
               </div>
 
               {/* First-Angle European Projection Symbol (ISO 128) */}
-              <div className="hidden items-center justify-center px-3 py-2 sm:flex">
+              <div className="col-span-1 flex items-center justify-center px-3 py-2 sm:col-start-3 sm:row-start-1">
                 <svg
                   viewBox="0 0 88 30"
                   aria-label="ISO First-Angle projection symbol"
@@ -509,7 +509,7 @@ export function HeroSection3D() {
                 </svg>
               </div>
 
-              <div className="px-3.5 py-2">
+              <div className="col-span-1 px-3.5 py-2 sm:col-start-1 sm:row-start-2">
                 <div className="font-mono text-[8px] tracking-[0.16em] text-[var(--muted)] uppercase">
                   {t.hero.titleBlock.drawnLabel}
                 </div>
@@ -518,7 +518,7 @@ export function HeroSection3D() {
                 </div>
               </div>
 
-              <div className="px-3.5 py-2">
+              <div className="col-span-1 px-3.5 py-2 sm:col-start-2 sm:row-start-2">
                 <div className="font-mono text-[8px] tracking-[0.16em] text-[var(--muted)] uppercase">
                   {t.hero.titleBlock.scopeLabel}
                 </div>
@@ -527,7 +527,7 @@ export function HeroSection3D() {
                 </div>
               </div>
 
-              <div className="px-3.5 py-2">
+              <div className="col-span-1 px-3.5 py-2 sm:col-start-3 sm:row-start-2">
                 <div className="font-mono text-[8px] tracking-[0.16em] text-[var(--muted)] uppercase">
                   {t.hero.titleBlock.auditLabel}
                 </div>
@@ -536,7 +536,7 @@ export function HeroSection3D() {
                 </div>
               </div>
 
-              <div className="col-span-2 px-3.5 py-2 sm:col-span-2">
+              <div className="col-span-2 px-3.5 py-2 sm:col-span-2 sm:col-start-1 sm:row-start-3">
                 <div className="font-mono text-[8px] tracking-[0.16em] text-[var(--muted)] uppercase">
                   {t.hero.titleBlock.standardLabel}
                 </div>
@@ -545,7 +545,7 @@ export function HeroSection3D() {
                 </div>
               </div>
 
-              <div className="px-3.5 py-2">
+              <div className="col-span-2 px-3.5 py-2 sm:col-span-1 sm:col-start-3 sm:row-start-3">
                 <div className="font-mono text-[8px] tracking-[0.16em] text-[var(--muted)] uppercase">
                   {t.hero.titleBlock.softwareLabel}
                 </div>
