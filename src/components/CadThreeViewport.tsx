@@ -5,8 +5,8 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
 import type { ModelKind } from "@/data/projects";
-import type { CameraPreset } from "./WireframeStrip";
 
+export type CameraPreset = "front" | "top" | "side" | "iso";
 export type ShaderMode = "metallic" | "wireframe" | "xray" | "fea";
 
 interface CadThreeViewportProps {

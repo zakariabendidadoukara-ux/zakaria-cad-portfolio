@@ -25,6 +25,7 @@ export interface HeroScrollState {
 
 interface HeroCadCanvasProps {
   scrollRef: React.MutableRefObject<HeroScrollState>;
+  manualExplode: number | null;
   renderMode: HeroRenderMode;
   inView: boolean;
   theme: PortfolioTheme;
@@ -52,7 +53,7 @@ const EXPLODE_VECTORS: Record<string, [number, number, number]> = {
   Part_19_Gripper_Jaw_Right: [0.32, 0.90, 1.65],
 };
 
-// Role-based KeyShot PBR assignments across all 19 parts
+// Role-based physical materials across the 19 parts
 const COPPER_PARTS = /^Part_(02|05|09|13|16)_/;
 const DARK_ANODIZED_PARTS = /^Part_(01|04|07|10|11|12|15|17)_/;
 
@@ -111,9 +112,9 @@ export function sampleCameraChoreography(p: number) {
     const t = easeInOutCubic(clamped / 0.3);
     return {
       azimuth: lerp(-0.55, 0.25, t),
-      polar: lerp(1.26, 1.18, t),
+      polar: lerp(1.24, 1.16, t),
       distance: lerp(5.15, 4.55, t),
-      targetY: lerp(1.05, 0.95, t),
+      targetY: lerp(1.02, 0.94, t),
       explode: 0.0,
       stage: 0 as const,
     };
@@ -122,9 +123,9 @@ export function sampleCameraChoreography(p: number) {
     const t = easeInOutCubic((clamped - 0.3) / 0.35);
     return {
       azimuth: lerp(0.25, 1.65, t),
-      polar: lerp(1.18, 1.06, t),
-      distance: lerp(4.55, 3.2, t),
-      targetY: lerp(0.95, 0.86, t),
+      polar: lerp(1.16, 1.06, t),
+      distance: lerp(4.55, 3.25, t),
+      targetY: lerp(0.94, 0.88, t),
       explode: lerp(0.0, 0.45, t),
       stage: 1 as const,
     };
@@ -133,8 +134,8 @@ export function sampleCameraChoreography(p: number) {
   return {
     azimuth: lerp(1.65, 3.45, t),
     polar: lerp(1.06, 0.96, t),
-    distance: lerp(3.2, 7.2, t),
-    targetY: lerp(0.86, 1.48, t),
+    distance: lerp(3.25, 7.1, t),
+    targetY: lerp(0.88, 1.46, t),
     explode: lerp(0.45, 1.0, t),
     stage: 2 as const,
   };
@@ -150,10 +151,12 @@ interface PartEntry {
 
 function ChoreographedRig({
   scrollRef,
+  manualExplode,
   renderMode,
   theme,
 }: {
   scrollRef: React.MutableRefObject<HeroScrollState>;
+  manualExplode: number | null;
   renderMode: HeroRenderMode;
   theme: PortfolioTheme;
 }) {
@@ -168,33 +171,34 @@ function ChoreographedRig({
   const smoothExplodeRef = useRef(0);
   const simTimeRef = useRef(0);
 
-  const desiredTargetRef = useRef(new THREE.Vector3(0, 1.05, 0));
+  const desiredTargetRef = useRef(new THREE.Vector3(0, 1.02, 0));
   const desiredPosRef = useRef(new THREE.Vector3());
   const sphericalRef = useRef(new THREE.Spherical());
 
   const brushedTex = useMemo(() => createBrushedMetalTexture(), []);
 
+  // Prussian Cobalt structural wireframe + Vermilion copper/planetary highlights
   const wireMats = useMemo(() => {
     const structLight = new THREE.MeshBasicMaterial({
-      color: 0x1e2430,
+      color: 0x163c6b,
       wireframe: true,
       transparent: true,
-      opacity: 0.62,
+      opacity: 0.56,
     });
     const accentLight = new THREE.MeshBasicMaterial({
-      color: 0xff4f17,
+      color: 0xc43b27,
       wireframe: true,
       transparent: true,
-      opacity: 0.95,
+      opacity: 0.92,
     });
     const structDark = new THREE.MeshBasicMaterial({
-      color: 0x94a3b8,
+      color: 0x6aa6eb,
       wireframe: true,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.68,
     });
     const accentDark = new THREE.MeshBasicMaterial({
-      color: 0xff5a26,
+      color: 0xdf5540,
       wireframe: true,
       transparent: true,
       opacity: 0.94,
@@ -238,32 +242,32 @@ function ChoreographedRig({
         let pbrMat: THREE.MeshStandardMaterial;
         if (isDarkAl) {
           pbrMat = new THREE.MeshStandardMaterial({
-            name: "KeyShot_DarkAnodizedAl",
-            color: 0x222832,
-            metalness: 0.85,
-            roughness: 0.34,
-            envMapIntensity: 1.25,
+            name: "Machined_DarkAnodizedAl",
+            color: 0x262c36,
+            metalness: 0.84,
+            roughness: 0.36,
+            envMapIntensity: 1.15,
             roughnessMap: brushedTex ?? undefined,
           });
         } else if (isCopper) {
           pbrMat = new THREE.MeshStandardMaterial({
-            name: "KeyShot_AnodizedOrangeCopper",
-            color: 0xea6a32,
-            metalness: 0.92,
-            roughness: 0.22,
-            envMapIntensity: 1.5,
+            name: "Machined_PhosphorBronze",
+            color: 0xc97b4b,
+            metalness: 0.9,
+            roughness: 0.25,
+            envMapIntensity: 1.35,
             roughnessMap: brushedTex ?? undefined,
           });
         } else {
           pbrMat = new THREE.MeshStandardMaterial({
-            name: "KeyShot_BrushedSteel",
-            color: 0xd2d8e0,
-            metalness: 0.95,
-            roughness: 0.2,
-            envMapIntensity: 1.45,
+            name: "Machined_BrushedSteel",
+            color: 0xcfd4dc,
+            metalness: 0.94,
+            roughness: 0.22,
+            envMapIntensity: 1.35,
             roughnessMap: brushedTex ?? undefined,
             bumpMap: brushedTex ?? undefined,
-            bumpScale: 0.0025,
+            bumpScale: 0.0022,
           });
         }
         mesh.material = pbrMat;
@@ -328,8 +332,8 @@ function ChoreographedRig({
 
   useEffect(() => {
     const start = sampleCameraChoreography(scrollRef.current.progress);
-    const dist = start.distance + (isCompact ? 1.35 : 0);
-    const tgtY = start.targetY + (isCompact ? 0.1 : 0);
+    const dist = start.distance + (isCompact ? 1.25 : 0);
+    const tgtY = start.targetY + (isCompact ? 0.08 : 0);
     sphericalRef.current.set(dist, start.polar, start.azimuth);
     desiredTargetRef.current.set(0, tgtY, 0);
     camera.position
@@ -354,31 +358,40 @@ function ChoreographedRig({
     }
 
     const pose = sampleCameraChoreography(p);
+    const targetExplode = manualExplode !== null ? manualExplode : pose.explode;
     smoothExplodeRef.current +=
-      (pose.explode - smoothExplodeRef.current) * Math.min(1, dt * 6.5);
+      (targetExplode - smoothExplodeRef.current) * Math.min(1, dt * 7.5);
     const ef = smoothExplodeRef.current;
 
     for (let i = 0; i < partEntries.length; i++) {
       const entry = partEntries[i];
       entry.mesh.position.set(
-        entry.basePos.x + entry.explodeVec.x * ef * 0.6,
-        entry.basePos.y + entry.explodeVec.y * ef * 0.44,
-        entry.basePos.z + entry.explodeVec.z * ef * 0.6
+        entry.basePos.x + entry.explodeVec.x * ef * 0.62,
+        entry.basePos.y + entry.explodeVec.y * ef * 0.45,
+        entry.basePos.z + entry.explodeVec.z * ef * 0.62
       );
     }
 
     if (sunEntry) {
-      sunEntry.mesh.rotation.y = simTimeRef.current * 0.45 + p * 3.0;
+      sunEntry.mesh.rotation.y = simTimeRef.current * 0.42 + p * 3.0;
     }
     if (planetsEntry) {
-      planetsEntry.mesh.rotation.y = -simTimeRef.current * 0.15 - p * 1.0;
+      planetsEntry.mesh.rotation.y = -simTimeRef.current * 0.14 - p * 1.0;
     }
 
     const controls = controlsRef.current;
     if (controls) {
       if (!userOverrideRef.current && !isDraggingRef.current) {
-        const dist = pose.distance + (isCompact ? 1.35 : 0);
-        const tgtY = pose.targetY + (isCompact ? 0.1 : 0);
+        const effectiveDist =
+          manualExplode !== null
+            ? lerp(4.85, 6.85, manualExplode)
+            : pose.distance;
+        const effectiveY =
+          manualExplode !== null
+            ? lerp(1.0, 1.42, manualExplode)
+            : pose.targetY;
+        const dist = effectiveDist + (isCompact ? 1.25 : 0);
+        const tgtY = effectiveY + (isCompact ? 0.08 : 0);
         sphericalRef.current.set(dist, pose.polar, pose.azimuth);
         desiredTargetRef.current.set(0, tgtY, 0);
         desiredPosRef.current
@@ -425,19 +438,20 @@ function FallbackFrame() {
   const meshRef = useRef<THREE.Mesh | null>(null);
   useFrame((_, dt) => {
     if (meshRef.current) {
-      meshRef.current.rotation.z += dt * 1.6;
+      meshRef.current.rotation.z += dt * 1.4;
     }
   });
   return (
     <mesh ref={meshRef} position={[0, 1.0, 0]}>
-      <torusGeometry args={[0.42, 0.012, 16, 64, Math.PI * 1.35]} />
-      <meshBasicMaterial color="#FF4F17" transparent opacity={0.75} />
+      <torusGeometry args={[0.38, 0.01, 16, 64, Math.PI * 1.35]} />
+      <meshBasicMaterial color="#163C6B" transparent opacity={0.65} />
     </mesh>
   );
 }
 
 export function HeroCadCanvas({
   scrollRef,
+  manualExplode,
   renderMode,
   inView,
   theme,
@@ -456,23 +470,23 @@ export function HeroCadCanvas({
           alpha: false,
           powerPreference: "high-performance",
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: isLight ? 1.12 : 1.08,
+          toneMappingExposure: isLight ? 1.08 : 1.06,
         }}
       >
-        <color attach="background" args={[isLight ? "#ECECE6" : "#08090C"]} />
+        <color attach="background" args={[isLight ? "#F2EFE9" : "#0E1116"]} />
 
         <Environment resolution={512} frames={1}>
           <Lightformer
             form="rect"
-            intensity={isLight ? 3.1 : 2.4}
-            color="#FFFFFF"
+            intensity={isLight ? 3.0 : 2.3}
+            color="#FAF8F4"
             scale={[9, 3.2, 1]}
             position={[0, 6.5, 1.0]}
             rotation={[Math.PI / 2, 0, 0]}
           />
           <Lightformer
             form="rect"
-            intensity={isLight ? 3.4 : 3.0}
+            intensity={isLight ? 3.2 : 2.8}
             color="#FFFFFF"
             scale={[3.2, 6.5, 1]}
             position={[5.5, 2.8, 4.8]}
@@ -480,24 +494,24 @@ export function HeroCadCanvas({
           />
           <Lightformer
             form="rect"
-            intensity={isLight ? 3.2 : 3.8}
-            color={isLight ? "#F2F4F8" : "#DCE8F8"}
+            intensity={isLight ? 3.0 : 3.5}
+            color={isLight ? "#E6EEF8" : "#CFE0F5"}
             scale={[2.6, 7.5, 1]}
             position={[-5.5, 3.2, -3.6]}
             target={[0, 1.0, 0]}
           />
           <Lightformer
             form="rect"
-            intensity={2.4}
-            color="#FF8F66"
+            intensity={1.9}
+            color="#E8BA9B"
             scale={[2.2, 5.5, 1]}
             position={[4.6, 2.2, -4.5]}
             target={[0, 1.0, 0]}
           />
           <Lightformer
             form="ring"
-            intensity={isLight ? 1.2 : 0.75}
-            color={isLight ? "#CBD2DC" : "#4A5568"}
+            intensity={isLight ? 1.1 : 0.7}
+            color={isLight ? "#D1CBC0" : "#3E4A5C"}
             scale={7}
             position={[0, -3.5, 2]}
             rotation={[-Math.PI / 2, 0, 0]}
@@ -505,15 +519,20 @@ export function HeroCadCanvas({
         </Environment>
 
         <hemisphereLight
-          args={[isLight ? "#FFFFFF" : "#DCE6F5", isLight ? "#C5C7C0" : "#141820", isLight ? 0.95 : 0.55]}
+          args={[
+            isLight ? "#FAF8F4" : "#DCE6F5",
+            isLight ? "#CEC8BC" : "#141820",
+            isLight ? 0.92 : 0.55,
+          ]}
         />
-        <directionalLight position={[5.5, 7.5, 5.0]} intensity={2.3} color="#FFFFFF" />
-        <directionalLight position={[-5.5, 4.2, -4.5]} intensity={2.4} color="#DCE8F8" />
-        <directionalLight position={[4.2, 2.5, -5.0]} intensity={1.5} color="#FF9466" />
+        <directionalLight position={[5.5, 7.5, 5.0]} intensity={2.15} color="#FFFFFF" />
+        <directionalLight position={[-5.5, 4.2, -4.5]} intensity={2.2} color="#DCE8F8" />
+        <directionalLight position={[4.2, 2.5, -5.0]} intensity={1.25} color="#E6B292" />
 
         <Suspense fallback={<FallbackFrame />}>
           <ChoreographedRig
             scrollRef={scrollRef}
+            manualExplode={manualExplode}
             renderMode={renderMode}
             theme={theme}
           />
@@ -521,13 +540,13 @@ export function HeroCadCanvas({
 
         <ContactShadows
           position={[0, -0.002, 0]}
-          opacity={isLight ? 0.36 : 0.48}
-          scale={4.6}
-          blur={isLight ? 3.0 : 3.8}
+          opacity={isLight ? 0.22 : 0.42}
+          scale={5.2}
+          blur={isLight ? 3.4 : 3.8}
           far={2.8}
           resolution={512}
           frames={1}
-          color={isLight ? "#2A303B" : "#000000"}
+          color={isLight ? "#4A463E" : "#000000"}
         />
       </Canvas>
     </div>

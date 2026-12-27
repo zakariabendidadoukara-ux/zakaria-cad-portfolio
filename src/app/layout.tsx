@@ -1,34 +1,36 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Syne } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeContext";
 import { LanguageProvider } from "@/components/LanguageContext";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
-import { TechnicalPreloader } from "@/components/TechnicalPreloader";
 
-const inter = Inter({
+const ibmPlexSans = IBM_Plex_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans",
   display: "swap",
 });
 
-const syne = Syne({
+const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  variable: "--font-syne",
+  weight: ["400"],
+  style: ["normal", "italic"],
+  variable: "--font-serif",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const ibmPlexMono = IBM_Plex_Mono({
   subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
+  weight: ["400", "500", "600"],
+  variable: "--font-mono",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Zakaria Bendida Doukara — Mechanical Design & SolidWorks CAD Portfolio",
+  title: "Zakaria Bendida Doukara — Mechanical Design & SolidWorks Portfolio",
   description:
-    "Trilingual (EN / FR / DE) kinetic mechanical engineering portfolio featuring a live 3D 6-DOF robot arm & planetary gear assembly, Light/Dark drafting studio polarity, SolidWorks 2026 dossiers, sheet metal DFM, and ISO 128 drawings.",
+    "Mechanical design dossiers authored in SolidWorks 2026: multi-part kinematic assemblies, press-brake sheet metal enclosures, 1:1 laser DXF blanks, and ISO 128 drawing packets.",
 };
 
 export default function RootLayout({
@@ -40,15 +42,12 @@ export default function RootLayout({
     <html
       lang="en"
       data-theme="light"
-      className={`${inter.variable} ${syne.variable} ${jetbrainsMono.variable} bg-[var(--bg)]`}
+      className={`${ibmPlexSans.variable} ${instrumentSerif.variable} ${ibmPlexMono.variable} bg-[var(--bg)]`}
     >
-      <body className="min-h-screen bg-[var(--bg)] font-sans text-[var(--ink)] antialiased selection:bg-[#FF4F17]/25 selection:text-[var(--ink)]">
+      <body className="min-h-screen bg-[var(--bg)] font-sans text-[var(--ink)] antialiased selection:bg-[var(--accent-soft)] selection:text-[var(--ink)]">
         <ThemeProvider>
           <LanguageProvider>
-            <SmoothScrollProvider>
-              <TechnicalPreloader />
-              {children}
-            </SmoothScrollProvider>
+            <SmoothScrollProvider>{children}</SmoothScrollProvider>
           </LanguageProvider>
         </ThemeProvider>
       </body>

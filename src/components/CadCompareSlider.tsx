@@ -19,6 +19,8 @@ const COMPARE_PRESETS = [
   },
 ] as const;
 
+const TOP_RULER_TICKS = Array.from({ length: 49 }, (_, i) => i);
+
 export function CadCompareSlider() {
   const { t } = useLanguage();
   const [presetId, setPresetId] = useState<"cabinet" | "robot">("cabinet");
@@ -38,25 +40,25 @@ export function CadCompareSlider() {
   };
 
   return (
-    <div className="mt-20 overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)]/95 shadow-[var(--shadow-card)] backdrop-blur-sm">
-      {/* Header bar */}
-      <div className="flex flex-col justify-between gap-4 border-b border-[var(--border)] px-5 py-5 sm:flex-row sm:items-center sm:px-8">
+    <div className="border-x border-[var(--border)] bg-[var(--surface)]">
+      {/* Header Bar */}
+      <div className="flex flex-col justify-between gap-4 border-b border-[var(--border)] px-4 py-5 sm:flex-row sm:items-center sm:px-6 lg:px-8">
         <div>
-          <p className="font-mono text-[11px] font-semibold tracking-[0.18em] text-[#FF4F17] uppercase">
+          <p className="font-mono text-[10px] font-medium tracking-[0.14em] text-[var(--stamp)] uppercase">
             {t.workstation.compare.eyebrow}
           </p>
-          <h3 className="mt-1 font-display text-xl font-bold tracking-[-0.03em] text-[var(--ink)] sm:text-2xl">
+          <h3 className="mt-1 text-lg font-medium tracking-[-0.015em] text-[var(--ink)] sm:text-xl">
             {t.workstation.compare.title}
           </h3>
         </div>
 
-        <div className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--elevated)] p-1">
+        <div className="flex border border-[var(--border)] bg-[var(--bg)]">
           <button
             type="button"
             onClick={() => setPresetId("cabinet")}
-            className={`cursor-pointer rounded-full px-4 py-1.5 font-mono text-[11px] font-semibold tracking-[0.1em] uppercase transition-colors ${
+            className={`cursor-pointer border-r border-[var(--border)] px-3.5 py-1.5 font-mono text-[10px] font-medium tracking-[0.08em] uppercase transition-colors ${
               presetId === "cabinet"
-                ? "bg-[#0B0D12] text-white"
+                ? "bg-[var(--ink)] text-[var(--bg)]"
                 : "text-[var(--muted)] hover:text-[var(--ink)]"
             }`}
           >
@@ -65,9 +67,9 @@ export function CadCompareSlider() {
           <button
             type="button"
             onClick={() => setPresetId("robot")}
-            className={`cursor-pointer rounded-full px-4 py-1.5 font-mono text-[11px] font-semibold tracking-[0.1em] uppercase transition-colors ${
+            className={`cursor-pointer px-3.5 py-1.5 font-mono text-[10px] font-medium tracking-[0.08em] uppercase transition-colors ${
               presetId === "robot"
-                ? "bg-[#0B0D12] text-white"
+                ? "bg-[var(--ink)] text-[var(--bg)]"
                 : "text-[var(--muted)] hover:text-[var(--ink)]"
             }`}
           >
@@ -76,7 +78,34 @@ export function CadCompareSlider() {
         </div>
       </div>
 
-      {/* Interactive Split Curtain Frame */}
+      {/* Top Millimeter Calibration Ruler */}
+      <div className="border-b border-[var(--border)] bg-[var(--bg)] px-0">
+        <svg
+          viewBox="0 0 480 12"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className="h-3 w-full text-[var(--muted)]/60"
+        >
+          {TOP_RULER_TICKS.map((tick) => {
+            const x = tick * 10;
+            const major = tick % 8 === 0;
+            const mid = tick % 4 === 0 && !major;
+            return (
+              <line
+                key={tick}
+                x1={x}
+                y1={major ? 1 : mid ? 5 : 8}
+                x2={x}
+                y2={12}
+                stroke="currentColor"
+                strokeWidth={major ? 1 : 0.6}
+              />
+            );
+          })}
+        </svg>
+      </div>
+
+      {/* Split Curtain Frame */}
       <div
         ref={frameRef}
         onPointerDown={(e) => {
@@ -93,7 +122,7 @@ export function CadCompareSlider() {
         onPointerCancel={() => {
           draggingRef.current = false;
         }}
-        className="relative aspect-[16/9] max-h-[480px] w-full cursor-ew-resize overflow-hidden bg-[var(--elevated)] select-none touch-none"
+        className="relative aspect-[16/9] max-h-[500px] w-full cursor-ew-resize overflow-hidden bg-[var(--elevated)] select-none touch-none"
       >
         <img
           src={active.after}
@@ -114,24 +143,24 @@ export function CadCompareSlider() {
           />
         </div>
 
-        {/* Vibrant Signal Orange Divider & Circular Handle */}
+        {/* Crisp Vermilion Hairline & Square Vernier Handle */}
         <div
-          className="pointer-events-none absolute inset-y-0 z-20 w-[2px] bg-[#FF4F17]"
+          className="pointer-events-none absolute inset-y-0 z-20 w-[1.5px] bg-[var(--stamp)]"
           style={{ left: `${position}%`, transform: "translateX(-50%)" }}
         >
-          <div className="absolute top-1/2 left-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-[#FF4F17] text-white shadow-[0_10px_28px_rgba(255,79,23,0.55)]">
-            <MoveHorizontal className="h-4.5 w-4.5" />
+          <div className="absolute top-1/2 left-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center border border-[var(--surface)] bg-[var(--stamp)] text-white">
+            <MoveHorizontal className="h-4 w-4" />
           </div>
         </div>
 
-        {/* Labels */}
-        <span className="pointer-events-none absolute top-4 left-4 z-10 rounded-full border border-[var(--border)] bg-[var(--surface)]/90 px-3 py-1 font-mono text-[10px] font-semibold tracking-[0.14em] text-[var(--ink)] uppercase backdrop-blur-md">
+        {/* Minimal Architectural Labels */}
+        <span className="pointer-events-none absolute top-3.5 left-3.5 z-10 border border-[var(--border)] bg-[var(--surface)]/92 px-2.5 py-1 font-mono text-[9.5px] font-medium tracking-[0.12em] text-[var(--ink)] uppercase backdrop-blur-sm">
           {t.workstation.compare.assembled}
         </span>
-        <span className="pointer-events-none absolute top-4 right-4 z-10 rounded-full bg-[#FF4F17] px-3 py-1 font-mono text-[10px] font-semibold tracking-[0.14em] text-white uppercase shadow-md">
+        <span className="pointer-events-none absolute top-3.5 right-3.5 z-10 border border-[var(--stamp)] bg-[var(--stamp)] px-2.5 py-1 font-mono text-[9.5px] font-medium tracking-[0.12em] text-white uppercase">
           {t.workstation.compare.exploded}
         </span>
-        <span className="pointer-events-none absolute bottom-4 left-1/2 z-10 -translate-x-1/2 rounded-full border border-[var(--border)] bg-[var(--surface)]/90 px-3.5 py-1 font-mono text-[10px] font-medium tracking-[0.14em] text-[var(--muted)] backdrop-blur-md">
+        <span className="pointer-events-none absolute bottom-3.5 left-1/2 z-10 -translate-x-1/2 border border-[var(--border)] bg-[var(--surface)]/92 px-3 py-1 font-mono text-[9.5px] tracking-[0.1em] text-[var(--muted)] tabular-nums backdrop-blur-sm">
           {active.filename} · {Math.round(position)}%
         </span>
 

@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, MessageCircle, Moon, Sun, X } from "lucide-react";
-import { CONTACT, type Lang } from "@/data/i18n";
+import { Menu, X } from "lucide-react";
+import type { Lang } from "@/data/i18n";
 import { useLanguage } from "./LanguageContext";
 import { useTheme } from "./ThemeContext";
 
@@ -13,116 +13,90 @@ const LANG_OPTIONS: { code: Lang; label: string }[] = [
   { code: "de", label: "DE" },
 ];
 
-const MOTION_LABEL: Record<Lang, string> = {
-  en: "Motion",
-  fr: "Motion",
-  de: "Motion",
-};
+function formatOranTime(): string {
+  try {
+    const formatter = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Africa/Algiers",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    });
+    return `Oran · ${formatter.format(new Date())} CET`;
+  } catch {
+    return "Oran · CET";
+  }
+}
 
 export function Navbar() {
   const { lang, setLang, t } = useLanguage();
   const { theme, toggleTheme } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [clockText, setClockText] = useState("");
+
+  useEffect(() => {
+    setClockText(formatOranTime());
+    const id = window.setInterval(() => {
+      setClockText(formatOranTime());
+    }, 30000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const navItems = [
-    { href: "#studio", label: t.workstation.nav.studio },
-    { href: "#motion", label: MOTION_LABEL[lang] },
-    { href: "#projects", label: t.nav.projects },
-    { href: "#capabilities", label: t.nav.capabilities },
-    { href: "#credentials", label: t.nav.credentials },
-    { href: "#contact", label: t.nav.contact },
+    { href: "#studio", num: "01", label: t.nav.bench },
+    { href: "#projects", num: "02", label: t.nav.archive },
+    { href: "#lab", num: "03", label: t.nav.lab },
+    { href: "#capabilities", num: "04", label: t.nav.practice },
+    { href: "#contact", num: "05", label: t.nav.contact },
   ];
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-3 z-50 px-3 sm:px-6">
-      <div className="pointer-events-auto mx-auto flex h-14 max-w-[1380px] items-center justify-between gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)]/85 px-2.5 shadow-[var(--shadow-card)] backdrop-blur-xl sm:h-[60px] sm:px-4">
-        {/* Left: ZBD mark + animated 4-bar cadence waveform + Name */}
+    <header className="sticky top-0 z-50 w-full border-b border-[var(--border)] bg-[var(--bg)]/94 backdrop-blur-md">
+      <div className="mx-auto flex h-[52px] max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 xl:px-10">
+        {/* Left: Designer name + live Oran CET clock */}
         <a
           href="#studio"
-          className="group flex shrink-0 items-center gap-2.5 pl-0.5 text-[var(--ink)] transition-colors"
+          className="flex min-w-0 shrink-0 items-center gap-3 text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0B0D12] font-mono text-[11px] font-bold tracking-wider text-white transition-colors group-hover:bg-[#FF4F17]">
-            {CONTACT.shortMark}
+          <span className="truncate font-sans text-[13px] font-semibold tracking-[-0.01em]">
+            Zakaria B. Doukara
           </span>
-
-          {/* Animated 4-bar live kinetic cadence waveform */}
-          <span
-            aria-hidden="true"
-            className="hidden h-4 items-end gap-[2.5px] sm:flex"
-          >
-            <span className="eq-bar-1 h-full w-[2.5px] origin-bottom rounded-full bg-[#FF4F17]" />
-            <span className="eq-bar-2 h-full w-[2.5px] origin-bottom rounded-full bg-[#FF4F17]" />
-            <span className="eq-bar-3 h-full w-[2.5px] origin-bottom rounded-full bg-[#FF4F17]" />
-            <span className="eq-bar-4 h-full w-[2.5px] origin-bottom rounded-full bg-[#FF4F17]" />
-          </span>
-
-          <span className="hidden flex-col leading-none xl:flex">
-            <span className="font-display text-sm font-bold tracking-[-0.02em] text-[var(--ink)]">
-              Zakaria B. Doukara
-            </span>
-            <span className="mt-0.5 font-mono text-[9px] tracking-[0.16em] text-[var(--muted)] uppercase">
-              SolidWorks · CAD
-            </span>
+          <span className="hidden h-3 w-px bg-[var(--border)] sm:inline-block" />
+          <span className="hidden font-mono text-[10px] tracking-[0.06em] text-[var(--muted)] tabular-nums md:inline">
+            {clockText || "Oran · CET"}
           </span>
         </a>
 
-        {/* Center: Desktop Links */}
-        <nav className="hidden items-center gap-5 lg:flex">
+        {/* Center: Numbered archival index links */}
+        <nav className="hidden items-center gap-6 lg:flex">
           {navItems.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="font-mono text-[11px] font-medium tracking-[0.12em] text-[var(--muted)] uppercase transition-colors hover:text-[#FF4F17]"
+              className="ledger-link group flex items-baseline gap-1.5 py-0.5 font-mono text-[11px] tracking-[0.06em] text-[var(--muted)] uppercase hover:text-[var(--ink)]"
             >
-              {item.label}
+              <span className="text-[9px] text-[var(--accent)] opacity-80">
+                {item.num}
+              </span>
+              <span>{item.label}</span>
             </a>
           ))}
         </nav>
 
-        {/* Right: Controls */}
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          {/* Light / Dark Spring Pill Toggle */}
+        {/* Right: Sharp architectural Vellum/Dark toggle + Language selector */}
+        <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={toggleTheme}
-            aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
-            className="relative inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--elevated)] p-0.5 transition-colors hover:border-[#FF4F17]/50"
+            className="cursor-pointer border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 font-mono text-[10px] font-medium tracking-[0.08em] text-[var(--ink)] uppercase transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            aria-label={theme === "light" ? "Switch to dark theme" : "Switch to light vellum theme"}
           >
-            <span
-              className={`relative z-10 flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
-                theme === "light" ? "text-white" : "text-[var(--muted)]"
-              }`}
-            >
-              {theme === "light" && (
-                <motion.span
-                  layoutId="themePill"
-                  transition={{ type: "spring", stiffness: 450, damping: 32 }}
-                  className="absolute inset-0 -z-10 rounded-full bg-[#FF4F17]"
-                />
-              )}
-              <Sun className="h-3.5 w-3.5" />
-            </span>
-            <span
-              className={`relative z-10 flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
-                theme === "dark" ? "text-white" : "text-[var(--muted)]"
-              }`}
-            >
-              {theme === "dark" && (
-                <motion.span
-                  layoutId="themePill"
-                  transition={{ type: "spring", stiffness: 450, damping: 32 }}
-                  className="absolute inset-0 -z-10 rounded-full bg-[#FF4F17]"
-                />
-              )}
-              <Moon className="h-3.5 w-3.5" />
-            </span>
+            {theme === "light" ? t.nav.themeDark : t.nav.themeLight}
           </button>
 
-          {/* Language Switcher */}
           <div
             role="group"
             aria-label="Language switcher"
-            className="relative flex h-8 items-center rounded-full border border-[var(--border)] bg-[var(--elevated)] p-0.5"
+            className="flex items-center border border-[var(--border)] bg-[var(--surface)]"
           >
             {LANG_OPTIONS.map((opt) => {
               const active = lang === opt.code;
@@ -131,81 +105,51 @@ export function Navbar() {
                   key={opt.code}
                   type="button"
                   onClick={() => setLang(opt.code)}
-                  className={`relative z-10 cursor-pointer rounded-full px-2 py-1 font-mono text-[10px] font-semibold tracking-wider transition-colors sm:px-2.5 sm:text-[11px] ${
+                  className={`cursor-pointer border-r border-[var(--border)] px-2 py-1 font-mono text-[10px] font-medium tracking-[0.08em] transition-colors last:border-r-0 ${
                     active
-                      ? "text-white"
+                      ? "bg-[var(--ink)] text-[var(--bg)]"
                       : "text-[var(--muted)] hover:text-[var(--ink)]"
                   }`}
                 >
-                  {active && (
-                    <motion.span
-                      layoutId="activeLangPill"
-                      transition={{ type: "spring", stiffness: 450, damping: 32 }}
-                      className="absolute inset-0 -z-10 rounded-full bg-[#0B0D12]"
-                    />
-                  )}
                   {opt.label}
                 </button>
               );
             })}
           </div>
 
-          {/* Signal Orange CTA */}
-          <a
-            href={CONTACT.whatsappHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden h-9 items-center gap-2 rounded-full bg-[#FF4F17] px-4 font-mono text-[11px] font-semibold tracking-[0.12em] text-white uppercase shadow-[0_8px_20px_-6px_rgba(255,79,23,0.65)] transition-all hover:scale-[1.03] hover:bg-[#E6420E] md:inline-flex"
-          >
-            <MessageCircle className="h-3.5 w-3.5" />
-            <span>{t.nav.cta}</span>
-          </a>
-
-          {/* Mobile Drawer Trigger */}
           <button
             type="button"
             aria-label="Toggle navigation menu"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--elevated)] text-[var(--ink)] lg:hidden"
+            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] lg:hidden"
           >
-            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            {mobileOpen ? <X className="h-3.5 w-3.5" /> : <Menu className="h-3.5 w-3.5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Floating Drawer */}
+      {/* Flush Mobile Navigation Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.nav
-            initial={{ opacity: 0, y: -8, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.98 }}
-            transition={{ type: "spring", stiffness: 420, damping: 32 }}
-            className="pointer-events-auto mx-auto mt-2 max-w-[1380px] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]/95 p-3 shadow-[var(--shadow-card)] backdrop-blur-xl lg:hidden"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden border-t border-[var(--border)] bg-[var(--surface)] lg:hidden"
           >
-            <div className="flex flex-col divide-y divide-[var(--border)]">
+            <div className="divide-y divide-[var(--border)] px-4">
               {navItems.map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className="px-2 py-3 font-mono text-[11px] font-medium tracking-[0.14em] text-[var(--muted)] uppercase transition-colors hover:text-[#FF4F17]"
+                  className="flex items-center justify-between py-3 font-mono text-[11px] tracking-[0.1em] text-[var(--ink)] uppercase"
                 >
-                  {item.label}
+                  <span>{item.label}</span>
+                  <span className="text-[var(--accent)]">{item.num}</span>
                 </a>
               ))}
-              <div className="pt-3">
-                <a
-                  href={CONTACT.whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => setMobileOpen(false)}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#FF4F17] px-4 py-3 font-mono text-[11px] font-semibold tracking-[0.14em] text-white uppercase shadow-[0_10px_24px_-8px_rgba(255,79,23,0.6)]"
-                >
-                  <MessageCircle className="h-4 w-4" />
-                  <span>{t.nav.cta}</span>
-                </a>
-              </div>
             </div>
           </motion.nav>
         )}

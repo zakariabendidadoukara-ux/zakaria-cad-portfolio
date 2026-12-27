@@ -1,196 +1,101 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
-import { motion } from "framer-motion";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Box, Cpu, Layers, Ruler } from "lucide-react";
-import type { CapabilityItem } from "@/data/i18n";
+import React from "react";
 import { useLanguage } from "./LanguageContext";
-import { MaskedTextReveal } from "./MaskedTextReveal";
-import { InteractiveGearLab } from "./InteractiveGearLab";
-
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
-
-const ICON_MAP: Record<
-  CapabilityItem["icon"],
-  React.ComponentType<{ className?: string }>
-> = {
-  box: Box,
-  layers: Layers,
-  ruler: Ruler,
-  cpu: Cpu,
-};
 
 export function CapabilitiesSection() {
-  const { lang, t } = useLanguage();
-  const sectionRef = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    const root = sectionRef.current;
-    if (!root) return;
-
-    const prefersReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    const groups = root.querySelectorAll<HTMLElement>("[data-stagger-group]");
-    if (prefersReduced) {
-      groups.forEach((g) => {
-        gsap.set(g.querySelectorAll("[data-stagger-item]"), {
-          opacity: 1,
-          y: 0,
-        });
-      });
-      return;
-    }
-
-    const ctx = gsap.context(() => {
-      groups.forEach((group) => {
-        const items = group.querySelectorAll<HTMLElement>("[data-stagger-item]");
-        if (items.length === 0) return;
-        gsap.fromTo(
-          items,
-          { y: 26, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.75,
-            stagger: 0.08,
-            ease: "power3.out",
-            clearProps: "transform,opacity",
-            scrollTrigger: {
-              trigger: group,
-              start: "top 86%",
-              once: true,
-            },
-          }
-        );
-      });
-    }, root);
-
-    return () => ctx.revert();
-  }, [lang]);
+  const { t } = useLanguage();
 
   return (
     <section
       id="capabilities"
-      ref={sectionRef}
-      className="relative bg-transparent py-24 sm:py-32"
+      className="mx-auto max-w-[1440px] border-b border-[var(--border)] bg-transparent xl:px-7"
     >
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
-        <div
-          data-stagger-group
-          className="max-w-3xl border-b border-[var(--border)] pb-10"
-        >
-          <p
-            data-stagger-item
-            className="mb-3 font-mono text-[11px] font-semibold tracking-[0.18em] text-[#FF4F17] uppercase"
-          >
-            {t.capabilities.eyebrow}
-          </p>
-          <MaskedTextReveal
-            as="h2"
-            lines={[t.capabilities.title]}
-            className="font-display text-[clamp(2.2rem,5vw,4.2rem)] font-bold leading-[0.92] tracking-[-0.04em] text-[var(--ink)]"
-          />
-          <p
-            data-stagger-item
-            className="mt-5 max-w-2xl text-sm leading-relaxed text-[var(--muted)] sm:text-[15px]"
-          >
-            {t.capabilities.subtitle}
-          </p>
-        </div>
+      <div className="grid grid-cols-1 border-x border-[var(--border)] lg:grid-cols-12">
+        {/* Left: Sticky Editorial Monograph Header & Deliverables List */}
+        <div className="border-b border-[var(--border)] px-4 py-12 sm:px-6 sm:py-16 lg:col-span-4 lg:border-r lg:border-b-0 lg:px-8">
+          <div className="lg:sticky lg:top-[84px]">
+            <p className="mb-3 font-mono text-[10px] font-medium tracking-[0.14em] text-[var(--stamp)] uppercase">
+              {t.capabilities.eyebrow}
+            </p>
+            <h2 className="font-serif text-[clamp(2.2rem,3.8vw,3.3rem)] font-normal leading-[1.02] tracking-[-0.02em] italic text-[var(--ink)]">
+              {t.capabilities.title}
+            </h2>
+            <p className="mt-5 text-[14px] leading-[1.68] text-[var(--muted)]">
+              {t.capabilities.subtitle}
+            </p>
 
-        {/* 4 Rounded-2xl Capability Cards */}
-        <div
-          data-stagger-group
-          className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
-        >
-          {t.capabilities.items.map((item) => {
-            const Icon = ICON_MAP[item.icon];
-            return (
-              <motion.div
-                key={item.code}
-                data-stagger-item
-                whileHover={{ y: -6 }}
-                transition={{ type: "spring", stiffness: 340, damping: 24 }}
-                className="group flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)]/95 p-6 shadow-[var(--shadow-card)] backdrop-blur-sm transition-colors hover:border-[#FF4F17]/60"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[#FF4F17] transition-colors group-hover:bg-[#FF4F17] group-hover:text-white">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <span className="font-mono text-[11px] font-semibold tracking-[0.16em] text-[var(--muted)] uppercase">
-                    {item.code}
-                  </span>
-                </div>
-
-                <h3 className="mt-6 font-display text-lg font-bold leading-snug tracking-[-0.02em] text-[var(--ink)]">
-                  {item.title}
-                </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-[var(--muted)]">
-                  {item.description}
-                </p>
-
-                <div className="mt-auto border-t border-[var(--border)] pt-4 font-mono text-[10px] tracking-[0.08em] text-[var(--muted)] uppercase">
-                  {item.tags.join(" · ")}
-                </div>
-              </motion.div>
-            );
-          })}
-        </div>
-
-        {/* 4-Stage Pipeline + Live Gear Lab */}
-        <div data-stagger-group className="mt-8 grid gap-6 lg:grid-cols-12">
-          <div
-            data-stagger-item
-            className="flex flex-col justify-between rounded-3xl border border-[var(--border)] bg-[var(--surface)]/95 p-6 shadow-[var(--shadow-card)] backdrop-blur-sm sm:p-8 lg:col-span-8"
-          >
-            <div className="mb-7 flex flex-col justify-between gap-2 border-b border-[var(--border)] pb-5 sm:flex-row sm:items-end">
-              <div>
-                <p className="font-mono text-[11px] font-semibold tracking-[0.18em] text-[#FF4F17] uppercase">
-                  {t.capabilities.workflowEyebrow}
-                </p>
-                <h3 className="mt-1 font-display text-2xl font-bold tracking-[-0.03em] text-[var(--ink)]">
-                  {t.capabilities.workflowTitle}
-                </h3>
-              </div>
-              <span className="rounded-full bg-[var(--elevated)] px-3 py-1 font-mono text-[10px] font-semibold tracking-[0.16em] text-[var(--muted)] uppercase">
-                STAGE 01 → 04
-              </span>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              {t.capabilities.workflow.map((step, i) => (
-                <div
-                  key={step.num}
-                  className="rounded-2xl border border-[var(--border)] bg-[var(--elevated)]/65 p-5 transition-colors hover:border-[#FF4F17]/50 hover:bg-[var(--surface)]"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#FF4F17] font-mono text-[11px] font-bold text-white">
-                      {step.num}
+            <div className="mt-8 border-t border-[var(--border)] pt-6">
+              <p className="font-mono text-[9.5px] font-medium tracking-[0.14em] text-[var(--accent)] uppercase">
+                {t.capabilities.deliverablesLabel}
+              </p>
+              <ul className="mt-3 space-y-2 text-[13px] leading-[1.55] text-[var(--ink)]">
+                {t.capabilities.deliverablesSummary.map((line) => (
+                  <li key={line} className="flex items-start gap-2.5">
+                    <span className="font-mono text-[11px] text-[var(--stamp)]">
+                      —
                     </span>
-                    {i < t.capabilities.workflow.length - 1 && (
-                      <span className="font-mono text-[11px] text-[#FF4F17]">
-                        ──→
-                      </span>
-                    )}
-                  </div>
-                  <h4 className="mt-4 font-display text-base font-bold tracking-[-0.02em] text-[var(--ink)]">
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        {/* Right: 4 Hairline-Divided Engineering Chapters + Desk Sequence */}
+        <div className="lg:col-span-8">
+          <div className="divide-y divide-[var(--border)]">
+            {t.capabilities.items.map((item) => (
+              <div
+                key={item.code}
+                className="group relative grid grid-cols-1 gap-4 px-4 py-8 transition-colors hover:bg-[var(--surface)] sm:grid-cols-[56px_1fr] sm:px-6 lg:px-10 lg:py-10"
+              >
+                {/* Vermilion left-rule indicator on hover */}
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-y-0 left-0 w-[2px] bg-[var(--stamp)] opacity-0 transition-opacity group-hover:opacity-100"
+                />
+
+                <span className="font-mono text-[12px] font-medium text-[var(--accent)]">
+                  {item.code}
+                </span>
+
+                <div>
+                  <h3 className="text-[1.25rem] font-medium leading-snug tracking-[-0.015em] text-[var(--ink)] sm:text-[1.35rem]">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2.5 max-w-2xl text-[14px] leading-[1.68] text-[var(--muted)]">
+                    {item.description}
+                  </p>
+                  <p className="mt-4 font-mono text-[10px] tracking-[0.08em] text-[var(--muted)] uppercase">
+                    {item.tags.join("  ·  ")}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Compact 4-Stage Desk Sequence Row */}
+          <div className="border-t border-[var(--border)] bg-[var(--surface)] px-4 py-8 sm:px-6 lg:px-10">
+            <p className="mb-5 font-mono text-[10px] font-medium tracking-[0.14em] text-[var(--muted)] uppercase">
+              {t.capabilities.workflowTitle}
+            </p>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {t.capabilities.workflow.map((step) => (
+                <div key={step.num} className="border-t border-[var(--border)] pt-3">
+                  <span className="font-mono text-[10px] font-semibold text-[var(--stamp)]">
+                    {step.num}
+                  </span>
+                  <h4 className="mt-1.5 text-[13.5px] font-semibold tracking-[-0.01em] text-[var(--ink)]">
                     {step.title}
                   </h4>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted)]">
+                  <p className="mt-1 text-[12.5px] leading-[1.55] text-[var(--muted)]">
                     {step.detail}
                   </p>
                 </div>
               ))}
             </div>
-          </div>
-
-          <div data-stagger-item className="lg:col-span-4">
-            <InteractiveGearLab />
           </div>
         </div>
       </div>

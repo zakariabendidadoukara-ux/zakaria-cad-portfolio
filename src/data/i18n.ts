@@ -50,47 +50,52 @@ export interface Translation {
     description: string;
   };
   nav: {
-    projects: string;
-    capabilities: string;
+    bench: string;
+    archive: string;
+    lab: string;
+    practice: string;
     credentials: string;
     contact: string;
-    cta: string;
+    themeLight: string;
+    themeDark: string;
   };
   hero: {
-    badge: string;
+    sheetLabel: string;
+    mastheadLine1: string;
+    mastheadItalic: string;
+    mastheadLine2: string;
     role: string;
-    kineticWords: string[];
-    headlineLine1: string;
-    headlineAccent: string;
-    headlineLine2: string;
-    subheadline: string;
+    intro: string;
     primaryCta: string;
-    secondaryCta: string;
     certCta: string;
-    kpis: { value: string; label: string; sub: string }[];
-    viewportHint: string;
-    switcherLabels: {
-      robot: string;
-      stirling: string;
-      cabinet: string;
+    contactCta: string;
+    dragHint: string;
+    caliperLabel: string;
+    modeShaded: string;
+    modeWireframe: string;
+    stages: {
+      overview: string;
+      joint: string;
+      exploded: string;
+    };
+    titleBlock: {
+      titleLabel: string;
+      titleValue: string;
+      drawnLabel: string;
+      softwareLabel: string;
+      scopeLabel: string;
+      scopeValue: string;
+      auditLabel: string;
+      auditValue: string;
+      standardLabel: string;
+      standardValue: string;
+      sheetLabel: string;
+      sheetValue: string;
     };
   };
   workstation: {
-    brandTitle: string;
-    brandSub: string;
-    nav: {
-      studio: string;
-      projects: string;
-      drawings: string;
-      capabilities: string;
-      credentials: string;
-      contact: string;
-    };
-    assembliesLabel: string;
     viewModes: {
       live3d: string;
-      video: string;
-      renders: string;
     };
     shaders: {
       metallic: string;
@@ -99,45 +104,42 @@ export interface Translation {
       fea: string;
     };
     controls: {
-      motionPlay: string;
-      motionPause: string;
       explode: string;
-      reset: string;
       orbitHint: string;
       loadingMesh: string;
-      realStlBadge: string;
-      liveRigBadge: string;
-      showAll: string;
-    };
-    inspector: {
-      componentsTitle: string;
-      telemetryTitle: string;
-      interference: string;
-      openDossier: string;
-      openPdf: string;
-      loadInStudio: string;
-    };
-    blueprints: {
-      front: string;
-      top: string;
-      side: string;
-      iso: string;
     };
     compare: {
       eyebrow: string;
       title: string;
       assembled: string;
       exploded: string;
-      dragHint: string;
       cabinetLabel: string;
       robotLabel: string;
     };
     gearLab: {
+      eyebrow: string;
       title: string;
       sub: string;
       rpmLabel: string;
-      ratioLabel: string;
       reverseBtn: string;
+    };
+  };
+  lab: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    sheetMetal: {
+      eyebrow: string;
+      title: string;
+      sub: string;
+      materialLabel: string;
+      angleLabel: string;
+      punchLabel: string;
+      radiusLabel: string;
+      allowanceLabel: string;
+      vDieLabel: string;
+      flatLengthLabel: string;
+      flangeNote: string;
     };
   };
   projects: {
@@ -150,11 +152,19 @@ export interface Translation {
       sheetMetal: string;
       thermal: string;
     };
+    ledgerCols: {
+      no: string;
+      assembly: string;
+      parts: string;
+      standard: string;
+      action: string;
+    };
     inspectBtn: string;
     drawingBtn: string;
     partsLabel: string;
     massLabel: string;
     standardLabel: string;
+    previewLabel: string;
     modal: {
       close: string;
       challengeTitle: string;
@@ -172,8 +182,9 @@ export interface Translation {
     eyebrow: string;
     title: string;
     subtitle: string;
+    deliverablesLabel: string;
+    deliverablesSummary: string[];
     items: CapabilityItem[];
-    workflowEyebrow: string;
     workflowTitle: string;
     workflow: WorkflowStep[];
   };
@@ -192,6 +203,7 @@ export interface Translation {
     };
     certificates: {
       label: string;
+      stamp: string;
       title: string;
       description: string;
       primaryBtn: string;
@@ -208,6 +220,7 @@ export interface Translation {
     eyebrow: string;
     title: string;
     subtitle: string;
+    invitation: string;
     locationLabel: string;
     locationValue: string;
     availabilityLabel: string;
@@ -243,842 +256,872 @@ export interface Translation {
 export const TRANSLATIONS: Record<Lang, Translation> = {
   en: {
     meta: {
-      title: "Zakaria Bendida Doukara — Mechanical Design & SolidWorks CAD Portfolio",
+      title: "Zakaria Bendida Doukara — Mechanical Design & SolidWorks Portfolio",
       description:
-        "Interactive trilingual mechanical engineering portfolio showcasing SolidWorks 2026 assemblies, sheet metal DFM, ISO 128 drawings, and kinematic simulations.",
+        "Mechanical design dossiers authored in SolidWorks 2026: multi-part kinematic assemblies, press-brake sheet metal enclosures, 1:1 laser DXF blanks, and ISO 128 drawing packets.",
     },
     nav: {
-      projects: "Projects",
-      capabilities: "Capabilities",
-      credentials: "Credentials",
+      bench: "Bench",
+      archive: "Archive",
+      lab: "Lab",
+      practice: "Practice",
+      credentials: "Papers",
       contact: "Contact",
-      cta: "Hire / Connect",
+      themeLight: "Vellum",
+      themeDark: "Dark",
     },
     hero: {
-      badge: "AVAILABLE · REMOTE & RELOCATION READY",
-      role: "Mechanical Design Engineer · SolidWorks CAD Specialist",
-      kineticWords: [
-        "SolidWorks CAD",
-        "Sheet Metal DFM",
-        "6-DOF Kinematics",
-        "ISO 128 Drafting",
-      ],
-      headlineLine1: "Precision",
-      headlineAccent: "SolidWorks",
-      headlineLine2: "Engineering & DFM.",
-      subheadline:
-        "B.Sc. in Mechanical Construction (USTO-MB, 2026). Designing production-ready multi-part assemblies, sheet metal enclosures for laser cutting & CNC press brakes, and ISO 128 manufacturing documentation — verified at zero interference.",
-      primaryCta: "Explore CAD Projects",
-      secondaryCta: "WhatsApp Direct",
-      certCta: "View Certificate (PDF)",
-      kpis: [
-        { value: "04", label: "Flagship Assemblies", sub: "100% Native .SLDASM" },
-        { value: "70+", label: "Parametric Parts", sub: "Master Skeleton / DFM" },
-        { value: "0.00", label: "Clash Volume (mm³)", sub: "Verified 360° Audits" },
-        { value: "ISO 128", label: "Drafting Standard", sub: "First-Angle · MMGS" },
-      ],
-      viewportHint: "REAL SOLIDWORKS 2026 OUTPUTS",
-      switcherLabels: {
-        robot: "6-DOF Arm",
-        stirling: "Stirling 360°",
-        cabinet: "IP65 Cabinet",
+      sheetLabel: "DIN A1 · Dossier 2026 · Oran, Algeria",
+      mastheadLine1: "Mechanical assemblies",
+      mastheadItalic: "built for the shop floor,",
+      mastheadLine2: "not just the screen.",
+      role: "Mechanical Design · SolidWorks 2026",
+      intro:
+        "I am Zakaria Bendida Doukara, a mechanical construction graduate (USTO-MB, 2026). I model assemblies around real sheet gauges, press-brake tooling, bearing fits, and ISO 128 drawings — checked to 0.00 mm³ interference before anything reaches a laser table or mill.",
+      primaryCta: "Inspect four dossiers",
+      certCta: "Certificate PDF",
+      contactCta: "Write directly",
+      dragHint: "Drag to orbit model",
+      caliperLabel: "Explode caliper",
+      modeShaded: "Shaded",
+      modeWireframe: "Wireframe",
+      stages: {
+        overview: "Assembled",
+        joint: "Joint section",
+        exploded: "Exploded",
+      },
+      titleBlock: {
+        titleLabel: "TITLE",
+        titleValue: "6-DOF Arm & Planetary Hub",
+        drawnLabel: "AUTHOR",
+        softwareLabel: "KERNEL",
+        scopeLabel: "ARCHIVE",
+        scopeValue: "04 Assemblies · 70+ Parts",
+        auditLabel: "CLASH AUDIT",
+        auditValue: "0.00 mm³",
+        standardLabel: "PROJECTION",
+        standardValue: "ISO 128 · 1st Angle · MMGS",
+        sheetLabel: "STATUS",
+        sheetValue: "Remote & relocation open",
       },
     },
     workstation: {
-      brandTitle: "CAD Workstation",
-      brandSub: "SOLIDWORKS 2026 · LIVE 3D",
-      nav: {
-        studio: "3D Studio",
-        projects: "Projects",
-        drawings: "ISO Drawings",
-        capabilities: "Capabilities",
-        credentials: "Credentials",
-        contact: "Contact",
-      },
-      assembliesLabel: "ASSEMBLIES",
       viewModes: {
-        live3d: "3D Live",
-        video: "SW Video",
-        renders: "Renders",
+        live3d: "Live 3D View",
       },
       shaders: {
-        metallic: "Metallic",
+        metallic: "Shaded",
         wireframe: "Wireframe",
         xray: "X-Ray",
-        fea: "FEA Stress",
+        fea: "Stress View",
       },
       controls: {
-        motionPlay: "Play",
-        motionPause: "Pause",
         explode: "Explode",
-        reset: "Reset",
-        orbitHint: "DRAG TO ORBIT · SCROLL TO ZOOM",
-        loadingMesh: "Loading SolidWorks STL mesh...",
-        realStlBadge: "NATIVE STL MESH",
-        liveRigBadge: "KINEMATIC 3D RIG",
-        showAll: "Show all",
-      },
-      inspector: {
-        componentsTitle: "Components",
-        telemetryTitle: "Audit Telemetry",
-        interference: "Interference",
-        openDossier: "Inspect Full Dossier",
-        openPdf: "ISO 2D PDF",
-        loadInStudio: "Open in 3D Studio",
-      },
-      blueprints: {
-        front: "FRONT ELEVATION",
-        top: "TOP PLAN",
-        side: "SECTION A-A",
-        iso: "ISOMETRIC ISO",
+        orbitHint: "Drag to orbit · Scroll to zoom",
+        loadingMesh: "Loading SolidWorks STL mesh…",
       },
       compare: {
-        eyebrow: "INTERACTIVE DFM INSPECTION",
-        title: "Drag to Compare: Assembled ↔ Exploded",
-        assembled: "ASSEMBLED",
-        exploded: "EXPLODED VIEW",
-        dragHint: "DRAG SLIDER",
+        eyebrow: "Section & Explode Check",
+        title: "Assembled state against exploded BOM",
+        assembled: "Assembled",
+        exploded: "Exploded",
         cabinetLabel: "IP65 Cabinet",
         robotLabel: "6-DOF Robot",
       },
       gearLab: {
-        title: "Live Spur Gear-Train Lab",
-        sub: "Real meshing kinematics (Z₁=16 / Z₂=24 / Z₃=12)",
-        rpmLabel: "Input Speed",
-        ratioLabel: "Ratio i",
+        eyebrow: "Instrument 02",
+        title: "Spur Gear-Train Bench",
+        sub: "Fixed-center mesh (Z₁ = 16 / Z₂ = 24 / Z₃ = 12)",
+        rpmLabel: "Input",
         reverseBtn: "Reverse",
       },
     },
-    projects: {
-      eyebrow: "SELECTED CAD DOSSIERS",
-      title: "SolidWorks Engineering Projects",
+    lab: {
+      eyebrow: "Shop-Floor Bench",
+      title: "Two small instruments I keep on my desk.",
       subtitle:
-        "Every model shown below is a real parametric SolidWorks 2026 assembly verified for interference, manufacturability, and ISO technical documentation — zero AI-generated renders.",
-      filters: {
-        all: "All Projects",
-        robotics: "Robotics & Kinematics",
-        sheetMetal: "Sheet Metal & DFM",
-        thermal: "Thermal Machinery",
+        "Before exporting flat patterns or meshing shafts, I verify bend allowances against real V-dies and confirm stage ratios directly. Both controls below compute live.",
+      sheetMetal: {
+        eyebrow: "Instrument 01",
+        title: "Air-Bending & K-Factor Fold",
+        sub: "60 × 40 mm flange reference, Rᵢ = t",
+        materialLabel: "Stock & Tooling",
+        angleLabel: "Bend Angle",
+        punchLabel: "Punch",
+        radiusLabel: "Inside Radius Rᵢ",
+        allowanceLabel: "Bend Allowance",
+        vDieLabel: "V-Die Opening",
+        flatLengthLabel: "Flat Blank (60+40)",
+        flangeNote: "Dashed cobalt line marks the neutral axis at K · t from the inner face.",
       },
-      inspectBtn: "Inspect Dossier",
-      drawingBtn: "ISO Drawing PDF",
-      partsLabel: "Components",
+    },
+    projects: {
+      eyebrow: "Archive · 01 — 04",
+      title: "Four native SolidWorks assemblies.",
+      subtitle:
+        "Every image, cutaway, flat pattern, and PDF below comes straight from SolidWorks 2026. No conceptual mockups, no generated renders.",
+      filters: {
+        all: "All (04)",
+        robotics: "Robotics",
+        sheetMetal: "Sheet Metal",
+        thermal: "Thermal",
+      },
+      ledgerCols: {
+        no: "No.",
+        assembly: "Assembly & Title",
+        parts: "Scope",
+        standard: "Standard",
+        action: "Dossier",
+      },
+      inspectBtn: "Open dossier",
+      drawingBtn: "ISO PDF",
+      partsLabel: "Parts",
       massLabel: "Mass / Envelope",
       standardLabel: "Standard",
+      previewLabel: "Plate Preview",
       modal: {
-        close: "Close dossier",
-        challengeTitle: "Engineering Context & Architecture",
-        dfmTitle: "Key DFM & Verification Highlights",
-        specsTitle: "Verified Technical Specifications",
-        deliverablesTitle: "Delivered Manufacturing Artifacts",
-        openDrawing: "Open ISO 2D Drawing (PDF)",
-        whatsappSimilar: "Discuss Similar Project",
-        mediaTabVideo: "Live Animation",
-        zoomHint: "Click image to enlarge",
-        assemblyLabel: "ASSEMBLY",
+        close: "Close",
+        challengeTitle: "Design Brief & Geometry",
+        dfmTitle: "Manufacturing & Audit Notes",
+        specsTitle: "Verified Specifications",
+        deliverablesTitle: "Delivered Files",
+        openDrawing: "Open ISO 128 PDF",
+        whatsappSimilar: "Discuss via WhatsApp",
+        mediaTabVideo: "Motion Video",
+        zoomHint: "Click to enlarge",
+        assemblyLabel: "FILE",
       },
     },
     capabilities: {
-      eyebrow: "ENGINEERING DISCIPLINES",
-      title: "Core CAD & Manufacturing Capabilities",
+      eyebrow: "How a part leaves my desk",
+      title: "Practice & deliverables.",
       subtitle:
-        "Structured top-down engineering from initial thermodynamic or kinematic sizing to shop-floor DXF flat patterns and ISO-compliant drawing packages.",
+        "I treat CAD as shop documentation, not decoration. Feature trees stay editable, bend tables match real dies, and every drawing carries the tolerances an operator actually needs.",
+      deliverablesLabel: "Standard handoff pack",
+      deliverablesSummary: [
+        "Native .SLDASM / .SLDPRT with clean equations",
+        "Neutral STEP AP214 / AP242 assemblies",
+        "Laser-ready 1:1 DXF flat blanks (no text layers)",
+        "ISO 128 First-Angle PDFs, Section A-A & BOM",
+        "Static & 360° interference check reports",
+      ],
       items: [
         {
-          code: "CAP-01",
+          code: "01",
           icon: "box",
           title: "Parametric 3D & Kinematic Assemblies",
           description:
-            "Hybrid Master Skeleton modeling, equation-driven parts, multi-part assemblies with mechanical mates, motion sweeps, and full 360° interference audits.",
+            "Top-down master skeleton architecture, equation-driven parts, named angle mates, and full sweep clearance checks before fabrication.",
           tags: ["SolidWorks 2026", "Master Skeleton", "STEP AP214/242"],
         },
         {
-          code: "CAP-02",
+          code: "02",
           icon: "layers",
           title: "Sheet Metal & Press-Brake DFM",
           description:
-            "Air-bending K-factor gauge tables, V-die tooling alignment, normal cuts, closed TIG corners, PEM self-clinching hardware, and laser-ready 1:1 DXF flat patterns.",
-          tags: ["DC01 / AISI 304", "IP65 / IK10", "1:1 DXF Flat"],
+            "Air-bending gauge tables (K-factor locked to tooling), normal cuts, closed TIG corners, PEM self-clinching hardware, and clean 1:1 DXF blanks.",
+          tags: ["DC01 / AISI 304", "IP65 / IK10", "1:1 DXF"],
         },
         {
-          code: "CAP-03",
+          code: "03",
           icon: "ruler",
           title: "ISO 128 Technical Drawings & GD&T",
           description:
-            "First-Angle European projection drawing packs, section views (A-A), live BOM tables, bend tables, functional dimensioning, and ISO 2768-mK tolerancing.",
+            "European First-Angle drawing packs with A-A section cuts, live BOMs, bend tables, functional dimensioning, and ISO 2768-mK general tolerances.",
           tags: ["ISO 128", "ISO 2768-mK", "GD&T & BOM"],
         },
         {
-          code: "CAP-04",
+          code: "04",
           icon: "cpu",
-          title: "SolidWorks VBA Macro Automation",
+          title: "SolidWorks VBA & API Automation",
           description:
-            "Custom SolidWorks API / VBA automation macros to accelerate repetitive part generation, mate controllers, batch STEP/PDF/DXF exports, and motion-study captures.",
+            "Small, practical macros to drive mate sweeps, batch-export STEP/DXF/PDF packages, and eliminate repetitive drafting setup.",
           tags: ["SolidWorks API", "VBA Macros", "Batch Export"],
         },
       ],
-      workflowEyebrow: "EXECUTION PIPELINE",
-      workflowTitle: "From Brief to Production-Ready Files",
+      workflowTitle: "Desk sequence",
       workflow: [
         {
           num: "01",
-          title: "Specs & Sizing",
-          detail: "Standards, loads, clearances, K-factors, and kinematic targets locked upfront.",
+          title: "Sizing & standards",
+          detail: "Lock materials, clearances, K-factors, and target manufacturing method up front.",
         },
         {
           num: "02",
-          title: "Parametric CAD",
-          detail: "Clean feature trees, named equations, and robust mating architecture.",
+          title: "Parametric model",
+          detail: "Build editable feature trees around named equations and stable datum planes.",
         },
         {
           num: "03",
-          title: "DFM & Clash Audit",
-          detail: "Mass properties, static & 360° dynamic interference detection to 0.00 mm³.",
+          title: "DFM & clash check",
+          detail: "Verify mass properties and run static plus 360° dynamic interference audits.",
         },
         {
           num: "04",
-          title: "ISO Deliverables",
-          detail: "2D PDF drawings, live BOMs, bend tables, 1:1 DXF blanks, and STEP files.",
+          title: "Shop drawings",
+          detail: "Issue ISO 128 PDF sheets, BOMs, bend tables, 1:1 DXF blanks, and STEP files.",
         },
       ],
     },
     credentials: {
-      eyebrow: "ACADEMIC & VERIFIED CREDENTIALS",
-      title: "Education, Certificates & Languages",
+      eyebrow: "Background & Papers",
+      title: "Education, certificate & working languages.",
       subtitle:
-        "Formal grounding in mechanical construction combined with multilingual readiness for international industrial engineering teams.",
+        "Formal grounding in mechanical construction from Oran, paired with direct documentation ready for European engineering teams.",
       education: {
-        label: "DEGREE · 2026",
+        label: "Degree · 2026",
         degree: "B.Sc. (Licence) in Mechanical Engineering",
-        field: "Option: Mechanical Construction (Construction Mécanique)",
+        field: "Construction Mécanique",
         institution: "USTO-MB — University of Science and Technology of Oran",
-        location: "Mohamed Boudiaf · Oran, Algeria",
+        location: "Oran, Algeria",
         year: "Class of 2026",
         highlights: [
           "3D CAD modeling, mechanical assemblies, and ISO 128 drafting standards",
-          "Machine elements, functional dimensioning, tolerancing (GD&T), and materials",
-          "Thermodynamic & kinematic sizing applied to heat-recovery machinery",
+          "Machine elements, functional dimensioning, GD&T, and material selection",
+          "Thermodynamic and kinematic sizing applied to heat-recovery engines",
         ],
       },
       certificates: {
-        label: "VERIFIED DOCUMENTS",
-        title: "Official Certificates (Direct PDF)",
+        label: "Archive Copy",
+        stamp: "Verified PDF",
+        title: "Official Certificate",
         description:
-          "Access my verified English certificate directly as a single PDF on Google Drive, or browse the complete trilingual credentials archive.",
-        primaryBtn: "Open English Certificate (PDF)",
-        folderBtn: "Browse All Certificates",
-        badge: "GOOGLE DRIVE · PUBLIC VIEW",
+          "Read my English certificate directly on Google Drive, or open the folder containing the French and German copies.",
+        primaryBtn: "Open English PDF",
+        folderBtn: "All certificate files",
+        badge: "Public Drive Link",
       },
       languages: {
-        label: "COMMUNICATION",
+        label: "Languages",
         title: "Working Languages",
         items: [
           { name: "Arabic", level: "Native", percent: 100 },
-          { name: "French", level: "Fluent", percent: 90 },
-          { name: "English", level: "Professional", percent: 82 },
-          { name: "German", level: "A1 / A2 (Advancing)", percent: 35 },
+          { name: "French", level: "Working fluent", percent: 90 },
+          { name: "English", level: "Technical & B2B", percent: 82 },
+          { name: "German", level: "A1 / A2 · Active study", percent: 35 },
         ],
       },
     },
     contact: {
-      eyebrow: "START A CONVERSATION",
-      title: "Ready for Your Engineering Team",
+      eyebrow: "Correspondence",
+      title: "Available for roles and CAD packages.",
       subtitle:
-        "Available for Mechanical Design / SolidWorks CAD roles, internships, and industrial freelance modeling projects. Reach out directly on WhatsApp or Email.",
-      locationLabel: "Location",
-      locationValue: "Oran, Algeria (Remote / Relocation)",
+        "If you need a mechanical designer to clean up sheet-metal assemblies, build ISO 128 drawing packets, or join your engineering team remotely or on site, send a note below.",
+      invitation: "Let’s talk about the part, not a slide deck.",
+      locationLabel: "Base",
+      locationValue: "Oran, Algeria (CET / UTC+1)",
       availabilityLabel: "Status",
-      availabilityValue: "Open to full-time & project work",
-      phoneLabel: "Phone",
+      availabilityValue: "Open to full-time & contract work",
+      phoneLabel: "Telephone",
       emailLabel: "Email",
-      whatsappLabel: "WhatsApp Direct",
-      linkedinLabel: "LinkedIn Profile",
+      whatsappLabel: "WhatsApp",
+      linkedinLabel: "LinkedIn",
       copyEmail: "Copy",
-      copiedEmail: "Copied!",
+      copiedEmail: "Copied",
       form: {
-        title: "Quick Engineering Inquiry",
-        nameLabel: "Your Name",
-        namePlaceholder: "e.g., Thomas Weber",
-        orgLabel: "Company / Studio",
-        orgPlaceholder: "e.g., Precision Robotics GmbH",
-        typeLabel: "Inquiry Type",
+        title: "Direct inquiry slip",
+        nameLabel: "Name",
+        namePlaceholder: "Thomas Weber",
+        orgLabel: "Company or workshop",
+        orgPlaceholder: "Bauer Metallbau GmbH",
+        typeLabel: "Subject",
         types: [
-          "Mechanical Design Role",
-          "SolidWorks Freelance Project",
-          "Sheet Metal / DFM Package",
-          "Technical Drawing (ISO 128)",
+          "Full-time design role",
+          "Freelance SolidWorks package",
+          "Sheet metal / DXF prep",
+          "ISO 128 drawing backlog",
         ],
-        msgLabel: "Project Brief or Message",
-        msgPlaceholder: "Share timeline, scope, file formats needed (SLDPRT, STEP, DXF, ISO PDF)...",
-        sendEmail: "Send via Email",
-        sendWhatsapp: "Send via WhatsApp",
-        emailSubjectPrefix: "CAD Engineering Inquiry",
+        msgLabel: "Brief note",
+        msgPlaceholder: "Scope, target timeline, material gauge, or file formats needed (SLDPRT, STEP, DXF, PDF).",
+        sendEmail: "Send email",
+        sendWhatsapp: "Send on WhatsApp",
+        emailSubjectPrefix: "Mechanical CAD Inquiry",
       },
     },
     footer: {
-      tagline: "SolidWorks 2026 · Mechanical Design · Sheet Metal DFM · ISO 128",
-      rights: "All technical renders & drawings authored in SolidWorks.",
-      datum: "MMGS · FIRST-ANGLE · ISO 2768-mK",
+      tagline: "SolidWorks 2026 · Sheet Metal DFM · ISO 128",
+      rights: "All renders, flat patterns, and drawings authored directly in SolidWorks.",
+      datum: "MMGS · First-Angle · ISO 2768-mK",
     },
   },
   fr: {
     meta: {
       title: "Zakaria Bendida Doukara — Portfolio Conception Mécanique & SolidWorks",
       description:
-        "Portfolio trilingue en génie mécanique présentant des assemblages SolidWorks 2026, de la tôlerie industrielle DFM, des plans ISO 128 et des animations cinématiques.",
+        "Dossiers de conception mécanique réalisés sous SolidWorks 2026 : assemblages cinématiques, tôlerie industrielle DFM, DXF laser 1:1 et plans ISO 128.",
     },
     nav: {
-      projects: "Projets",
-      capabilities: "Compétences",
-      credentials: "Parcours",
+      bench: "Établi",
+      archive: "Archives",
+      lab: "Atelier",
+      practice: "Méthode",
+      credentials: "Diplômes",
       contact: "Contact",
-      cta: "Me contacter",
+      themeLight: "Calque",
+      themeDark: "Sombre",
     },
     hero: {
-      badge: "DISPONIBLE · TÉLÉTRAVAIL & MOBILITÉ",
-      role: "Conception Mécanique · Spécialiste CAO SolidWorks",
-      kineticWords: [
-        "CAO SolidWorks",
-        "Tôlerie & DFM",
-        "Cinématique 6 Axes",
-        "Plans ISO 128",
-      ],
-      headlineLine1: "Ingénierie",
-      headlineAccent: "SolidWorks",
-      headlineLine2: "de Précision & DFM.",
-      subheadline:
-        "Licencié en Construction Mécanique (USTO-MB, 2026). Je conçois des assemblages industriels paramétriques, des enveloppes en tôlerie prêtes pour la découpe laser et le pliage CNC, ainsi que des dossiers de fabrication ISO 128 — vérifiés à zéro interférence.",
-      primaryCta: "Explorer les projets CAO",
-      secondaryCta: "WhatsApp Direct",
-      certCta: "Voir mon certificat (PDF)",
-      kpis: [
-        { value: "04", label: "Assemblages Phares", sub: "100% Natif .SLDASM" },
-        { value: "70+", label: "Pièces Paramétriques", sub: "Squelette Maître / DFM" },
-        { value: "0,00", label: "Interférence (mm³)", sub: "Contrôle 360° vérifié" },
-        { value: "ISO 128", label: "Norme de Plan", sub: "1er Dièdre · MMGS" },
-      ],
-      viewportHint: "RENDUS RÉELS SOLIDWORKS 2026",
-      switcherLabels: {
-        robot: "Bras 6 Axes",
-        stirling: "Stirling 360°",
-        cabinet: "Armoire IP65",
+      sheetLabel: "DIN A1 · Dossier 2026 · Oran, Algérie",
+      mastheadLine1: "Des assemblages mécaniques",
+      mastheadItalic: "pensés pour l’atelier,",
+      mastheadLine2: "pas seulement l’écran.",
+      role: "Conception Mécanique · SolidWorks 2026",
+      intro:
+        "Je suis Zakaria Bendida Doukara, licencié en Construction Mécanique (USTO-MB, 2026). Je conçois à partir des épaisseurs réelles, de l’outillage de pliage, des ajustements et des normes ISO 128 — avec vérification à 0,00 mm³ d’interférence avant toute découpe.",
+      primaryCta: "Consulter les 4 dossiers",
+      certCta: "Certificat PDF",
+      contactCta: "Écrire directement",
+      dragHint: "Glisser pour pivoter",
+      caliperLabel: "Éclatement pied à coulisse",
+      modeShaded: "Rendu",
+      modeWireframe: "Filaire",
+      stages: {
+        overview: "Assemblé",
+        joint: "Articulation",
+        exploded: "Éclaté",
+      },
+      titleBlock: {
+        titleLabel: "TITRE",
+        titleValue: "Bras 6 Axes & Moyeu Planétaire",
+        drawnLabel: "AUTEUR",
+        softwareLabel: "NOYAU",
+        scopeLabel: "ARCHIVES",
+        scopeValue: "04 Assemblages · 70+ Pièces",
+        auditLabel: "INTERFÉRENCE",
+        auditValue: "0,00 mm³",
+        standardLabel: "PROJECTION",
+        standardValue: "ISO 128 · 1er Dièdre · MMGS",
+        sheetLabel: "STATUT",
+        sheetValue: "Télétravail & mobilité",
       },
     },
     workstation: {
-      brandTitle: "Station CAO",
-      brandSub: "SOLIDWORKS 2026 · 3D LIVE",
-      nav: {
-        studio: "Studio 3D",
-        projects: "Projets",
-        drawings: "Plans ISO",
-        capabilities: "Compétences",
-        credentials: "Parcours",
-        contact: "Contact",
-      },
-      assembliesLabel: "ASSEMBLAGES",
       viewModes: {
-        live3d: "3D Live",
-        video: "Vidéo SW",
-        renders: "Rendus",
+        live3d: "Vue 3D Live",
       },
       shaders: {
-        metallic: "Métallique",
+        metallic: "Ombré",
         wireframe: "Filaire",
         xray: "Rayons X",
-        fea: "Contrainte FEA",
+        fea: "Contraintes",
       },
       controls: {
-        motionPlay: "Animer",
-        motionPause: "Pause",
         explode: "Éclater",
-        reset: "Reset",
-        orbitHint: "GLISSER POUR PIVOTER · MOLETTE POUR ZOOMER",
-        loadingMesh: "Chargement du maillage STL SolidWorks...",
-        realStlBadge: "MAILLAGE STL NATIF",
-        liveRigBadge: "RIG 3D CINÉMATIQUE",
-        showAll: "Tout afficher",
-      },
-      inspector: {
-        componentsTitle: "Composants",
-        telemetryTitle: "Audit Métrologique",
-        interference: "Interférence",
-        openDossier: "Ouvrir le dossier complet",
-        openPdf: "Plan ISO PDF",
-        loadInStudio: "Ouvrir en Studio 3D",
-      },
-      blueprints: {
-        front: "VUE DE FACE",
-        top: "VUE DE DESSUS",
-        side: "COUPE A-A",
-        iso: "ISOMÉTRIQUE ISO",
+        orbitHint: "Glisser pour pivoter · Molette pour zoomer",
+        loadingMesh: "Chargement du maillage STL SolidWorks…",
       },
       compare: {
-        eyebrow: "INSPECTION DFM INTERACTIVE",
-        title: "Glisser pour comparer : Assemblé ↔ Éclaté",
-        assembled: "ASSEMBLÉ",
-        exploded: "VUE ÉCLATÉE",
-        dragHint: "GLISSER",
+        eyebrow: "Contrôle Éclaté",
+        title: "État assemblé face à la vue éclatée",
+        assembled: "Assemblé",
+        exploded: "Éclaté",
         cabinetLabel: "Armoire IP65",
         robotLabel: "Robot 6 Axes",
       },
       gearLab: {
-        title: "Mini-Labo Train d'Engrenages",
-        sub: "Cinématique réelle (Z₁=16 / Z₂=24 / Z₃=12)",
-        rpmLabel: "Vitesse d'entrée",
-        ratioLabel: "Rapport i",
+        eyebrow: "Instrument 02",
+        title: "Train d’Engrenages Droits",
+        sub: "Entraxe fixe (Z₁ = 16 / Z₂ = 24 / Z₃ = 12)",
+        rpmLabel: "Entrée",
         reverseBtn: "Inverser",
       },
     },
-    projects: {
-      eyebrow: "DOSSIERS CAO SÉLECTIONNÉS",
-      title: "Projets d'Ingénierie SolidWorks",
+    lab: {
+      eyebrow: "Établi d’Atelier",
+      title: "Deux petits instruments que je garde sous la main.",
       subtitle:
-        "Chaque modèle ci-dessous est un assemblage SolidWorks 2026 paramétrique réel, contrôlé en interférences, fabricabilité et mise en plan ISO — aucun rendu généré par IA.",
+        "Avant d’exporter un développé laser ou d’accoupler des arbres, je vérifie les pertes au pli sur les matrices V réelles et le rapport cinématique direct.",
+      sheetMetal: {
+        eyebrow: "Instrument 01",
+        title: "Pliage à l’Air & Facteur K",
+        sub: "Pli de référence 60 × 40 mm, Rᵢ = t",
+        materialLabel: "Matière & Vé",
+        angleLabel: "Angle de pli",
+        punchLabel: "Poinçon",
+        radiusLabel: "Rayon interne Rᵢ",
+        allowanceLabel: "Longueur neutre BA",
+        vDieLabel: "Ouverture Vé",
+        flatLengthLabel: "Développé (60+40)",
+        flangeNote: "Le trait pointillé bleu indique la fibre neutre à K · t de la face interne.",
+      },
+    },
+    projects: {
+      eyebrow: "Archives · 01 — 04",
+      title: "Quatre assemblages natifs SolidWorks.",
+      subtitle:
+        "Chaque vue, coupe, développé à plat et plan PDF ci-dessous provient directement de SolidWorks 2026. Aucun visuel généré par IA.",
       filters: {
-        all: "Tous les projets",
-        robotics: "Robotique & Cinématique",
-        sheetMetal: "Tôlerie & DFM",
-        thermal: "Machines Thermiques",
+        all: "Tous (04)",
+        robotics: "Robotique",
+        sheetMetal: "Tôlerie",
+        thermal: "Thermique",
+      },
+      ledgerCols: {
+        no: "N°",
+        assembly: "Assemblage & Titre",
+        parts: "Portée",
+        standard: "Norme",
+        action: "Dossier",
       },
       inspectBtn: "Ouvrir le dossier",
-      drawingBtn: "Plan ISO PDF",
-      partsLabel: "Composants",
-      massLabel: "Masse / Encombr.",
+      drawingBtn: "PDF ISO",
+      partsLabel: "Pièces",
+      massLabel: "Masse / Format",
       standardLabel: "Norme",
+      previewLabel: "Aperçu Planche",
       modal: {
-        close: "Fermer le dossier",
-        challengeTitle: "Contexte Technique & Architecture",
-        dfmTitle: "Décisions DFM & Vérifications",
-        specsTitle: "Spécifications Techniques Vérifiées",
-        deliverablesTitle: "Livrables de Fabrication",
-        openDrawing: "Ouvrir le Plan d'Ensemble ISO (PDF)",
-        whatsappSimilar: "Discuter d'un projet similaire",
-        mediaTabVideo: "Animation 3D",
+        close: "Fermer",
+        challengeTitle: "Contexte & Architecture",
+        dfmTitle: "Notes DFM & Vérifications",
+        specsTitle: "Spécifications Vérifiées",
+        deliverablesTitle: "Fichiers Livrés",
+        openDrawing: "Ouvrir le PDF ISO 128",
+        whatsappSimilar: "Échanger sur WhatsApp",
+        mediaTabVideo: "Vidéo Cinématique",
         zoomHint: "Cliquer pour agrandir",
-        assemblyLabel: "ASSEMBLAGE",
+        assemblyLabel: "FICHIER",
       },
     },
     capabilities: {
-      eyebrow: "DISCIPLINES D'INGÉNIERIE",
-      title: "Compétences Clés CAO & Fabrication",
+      eyebrow: "De mon écran à l’atelier",
+      title: "Méthode & livrables.",
       subtitle:
-        "Méthodologie descendante rigoureuse : du dimensionnement cinématique ou thermodynamique jusqu'aux DXF à l'échelle 1:1 et aux dossiers de plans ISO.",
+        "Je considère la CAO comme un dossier de fabrication, pas une image. Les arbres restent éditables, les tables de pliage correspondent aux matrices d’atelier et chaque cote a une raison.",
+      deliverablesLabel: "Contenu d’un dossier type",
+      deliverablesSummary: [
+        "Fichiers natifs .SLDASM / .SLDPRT avec équations propres",
+        "Assemblages neutres STEP AP214 / AP242",
+        "Développés laser DXF 1:1 épurés",
+        "Plans PDF ISO 128 1er dièdre, coupe A-A et BOM",
+        "Rapports d’audit d’interférence statique & 360°",
+      ],
       items: [
         {
-          code: "CAP-01",
+          code: "01",
           icon: "box",
-          title: "Modélisation 3D & Assemblages Cinématiques",
+          title: "CAO Paramétrique & Cinématique",
           description:
-            "Architecture hybride par squelette maître, pièces pilotées par équations, contraintes mécaniques, études de mouvement et audit d'interférences sur 360°.",
+            "Architecture par squelette maître, pièces pilotées par équations, contraintes angulaires nommées et vérification d’enveloppe avant fabrication.",
           tags: ["SolidWorks 2026", "Squelette Maître", "STEP AP214/242"],
         },
         {
-          code: "CAP-02",
+          code: "02",
           icon: "layers",
-          title: "Tôlerie Industrielle & DFM Pliage CNC",
+          title: "Tôlerie Industrielle & Pliage CNC",
           description:
-            "Tables de pliage facteur K, outillage V12/V16/V24, enlèvements normaux, coins fermés TIG, inserts PEM sertis et développés DXF 1:1 prêts pour le laser.",
+            "Tables de pliage (facteur K calé sur les matrices V), enlèvements normaux, coins fermés TIG, inserts sertis PEM et DXF 1:1.",
           tags: ["DC01 / AISI 304", "IP65 / IK10", "DXF 1:1"],
         },
         {
-          code: "CAP-03",
+          code: "03",
           icon: "ruler",
-          title: "Mise en Plan ISO 128 & Cotation GPS",
+          title: "Plans ISO 128 & Cotation GPS",
           description:
-            "Projection européenne du 1er dièdre, coupes (A-A), nomenclatures dynamiques (BOM), tableaux de pliage, cotation fonctionnelle et tolérances ISO 2768-mK.",
+            "Projection européenne du 1er dièdre, coupes A-A, nomenclatures dynamiques, tableaux de pliage et tolérances ISO 2768-mK.",
           tags: ["ISO 128", "ISO 2768-mK", "GPS & BOM"],
         },
         {
-          code: "CAP-04",
+          code: "04",
           icon: "cpu",
-          title: "Automatisation SolidWorks par Macros VBA",
+          title: "Automatisation SolidWorks VBA",
           description:
-            "Scripts API SolidWorks / macros VBA pour automatiser la création de pièces, le pilotage de contraintes, l'export groupé STEP/PDF/DXF et les captures vidéo.",
+            "Macros pratiques pour piloter les courses, exporter en lot STEP/DXF/PDF et éviter les tâches répétitives de mise en plan.",
           tags: ["API SolidWorks", "Macros VBA", "Export Batch"],
         },
       ],
-      workflowEyebrow: "MÉTHODOLOGIE",
-      workflowTitle: "Du Cahier des Charges aux Fichiers Atelier",
+      workflowTitle: "Déroulé habituel",
       workflow: [
         {
           num: "01",
-          title: "Calculs & Normes",
-          detail: "Fixation des normes, jeux fonctionnels, facteurs K et contraintes mécaniques.",
+          title: "Normes & calculs",
+          detail: "Verrouiller matières, jeux fonctionnels, facteurs K et procédé d’atelier.",
         },
         {
           num: "02",
-          title: "CAO Paramétrique",
-          detail: "Arbres de création propres, équations nommées et contraintes robustes.",
+          title: "Modèle paramétrique",
+          detail: "Construire des arbres éditables sur équations nommées et plans de référence stables.",
         },
         {
           num: "03",
-          title: "Audit DFM & Collisions",
-          detail: "Propriétés massiques et détection d'interférences statiques/360° à 0,00 mm³.",
+          title: "Audit DFM & jeux",
+          detail: "Vérifier masse, collisions statiques et interférences dynamiques sur 360°.",
         },
         {
           num: "04",
-          title: "Livrables ISO",
-          detail: "Plans PDF, nomenclatures, tableaux de pliage, DXF 1:1 et exports STEP.",
+          title: "Dossier atelier",
+          detail: "Livrer plans PDF ISO 128, BOM, tableaux de pliage, DXF 1:1 et STEP.",
         },
       ],
     },
     credentials: {
-      eyebrow: "FORMATION & JUSTIFICATIFS",
-      title: "Diplôme, Certificat & Langues",
+      eyebrow: "Parcours & Justificatifs",
+      title: "Formation, certificat & langues de travail.",
       subtitle:
-        "Socle universitaire solide en construction mécanique allié à une capacité de travail multilingue pour les équipes industrielles internationales.",
+        "Socle académique en construction mécanique à Oran et documentation vérifiable prête pour les bureaux d’études européens.",
       education: {
-        label: "DIPLÔME · 2026",
+        label: "Diplôme · 2026",
         degree: "Licence en Génie Mécanique",
-        field: "Option : Construction Mécanique",
-        institution: "USTO-MB — Université des Sciences et de la Technologie d'Oran",
-        location: "Mohamed Boudiaf · Oran, Algérie",
+        field: "Construction Mécanique",
+        institution: "USTO-MB — Université des Sciences et de la Technologie d’Oran",
+        location: "Oran, Algérie",
         year: "Promotion 2026",
         highlights: [
-          "Modélisation CAO 3D, assemblages mécaniques et mise en plan normalisée ISO 128",
-          "Éléments de machines, cotation fonctionnelle, tolérances GPS et matériaux",
-          "Dimensionnement thermodynamique et cinématique appliqué aux moteurs Stirling",
+          "Modélisation CAO 3D, assemblages mécaniques et plans ISO 128",
+          "Éléments de machines, cotation fonctionnelle, GPS et matériaux",
+          "Dimensionnement thermodynamique et cinématique de moteurs Stirling",
         ],
       },
       certificates: {
-        label: "DOCUMENTS VÉRIFIÉS",
-        title: "Certificat Officiel (PDF Direct)",
+        label: "Copie d’archive",
+        stamp: "PDF Vérifié",
+        title: "Certificat Officiel",
         description:
-          "Consultez directement mon certificat vérifié en français au format PDF sur Google Drive, ou parcourez l'archive complète trilingue.",
-        primaryBtn: "Ouvrir le certificat FR (PDF)",
-        folderBtn: "Tous mes certificats",
-        badge: "GOOGLE DRIVE · ACCÈS LECTURE",
+          "Consultez directement mon certificat en français sur Google Drive ou accédez au dossier contenant les versions EN / DE.",
+        primaryBtn: "Ouvrir le PDF français",
+        folderBtn: "Tous les certificats",
+        badge: "Lien Drive public",
       },
       languages: {
-        label: "COMMUNICATION",
+        label: "Langues",
         title: "Langues de Travail",
         items: [
           { name: "Arabe", level: "Langue maternelle", percent: 100 },
-          { name: "Français", level: "Courant", percent: 90 },
-          { name: "Anglais", level: "Professionnel", percent: 82 },
-          { name: "Allemand", level: "A1 / A2 (En cours)", percent: 35 },
+          { name: "Français", level: "Courant professionnel", percent: 90 },
+          { name: "Anglais", level: "Technique & B2B", percent: 82 },
+          { name: "Allemand", level: "A1 / A2 · En cours", percent: 35 },
         ],
       },
     },
     contact: {
-      eyebrow: "ENTRER EN CONTACT",
-      title: "Prêt à Rejoindre Votre Équipe",
+      eyebrow: "Correspondance",
+      title: "Disponible pour poste ou dossier CAO.",
       subtitle:
-        "Disponible pour un poste en conception mécanique / CAO SolidWorks, stage industriel ou mission freelance. Contactez-moi directement via WhatsApp ou Email.",
-      locationLabel: "Localisation",
-      locationValue: "Oran, Algérie (Télétravail / Mobilité)",
+        "Pour reprendre une armoire en tôlerie, préparer des plans ISO 128 ou renforcer votre bureau d’études en télétravail ou sur site, écrivez-moi directement.",
+      invitation: "Parlons de vos pièces plutôt que d’un diaporama.",
+      locationLabel: "Base",
+      locationValue: "Oran, Algérie (CET / UTC+1)",
       availabilityLabel: "Statut",
-      availabilityValue: "Ouvert aux postes & missions CAO",
+      availabilityValue: "Ouvert aux postes & missions",
       phoneLabel: "Téléphone",
       emailLabel: "E-mail",
-      whatsappLabel: "WhatsApp Direct",
-      linkedinLabel: "Profil LinkedIn",
+      whatsappLabel: "WhatsApp",
+      linkedinLabel: "LinkedIn",
       copyEmail: "Copier",
-      copiedEmail: "Copié !",
+      copiedEmail: "Copié",
       form: {
-        title: "Message Technique Rapide",
-        nameLabel: "Votre Nom",
-        namePlaceholder: "ex. Karim Benali",
-        orgLabel: "Entreprise / Bureau d'études",
-        orgPlaceholder: "ex. Atelier Mécanique SARL",
-        typeLabel: "Objet de la demande",
+        title: "Fiche de demande directe",
+        nameLabel: "Nom",
+        namePlaceholder: "Karim Benali",
+        orgLabel: "Entreprise ou atelier",
+        orgPlaceholder: "Tôlerie Industrielle SAS",
+        typeLabel: "Objet",
         types: [
-          "Poste Concepteur Mécanique",
-          "Mission Freelance SolidWorks",
-          "Tôlerie & Dossier DFM",
-          "Mise en plan ISO 128",
+          "Poste de concepteur mécanique",
+          "Mission SolidWorks freelance",
+          "Tôlerie / Préparation DXF",
+          "Rattrapage plans ISO 128",
         ],
-        msgLabel: "Détails du projet ou message",
-        msgPlaceholder: "Précisez vos délais, livrables souhaités (SLDPRT, STEP, DXF, PDF ISO)...",
-        sendEmail: "Envoyer par E-mail",
-        sendWhatsapp: "Envoyer via WhatsApp",
-        emailSubjectPrefix: "Demande Ingénierie CAO",
+        msgLabel: "Message bref",
+        msgPlaceholder: "Délai, épaisseur matière, formats souhaités (SLDPRT, STEP, DXF, PDF).",
+        sendEmail: "Envoyer par e-mail",
+        sendWhatsapp: "Envoyer sur WhatsApp",
+        emailSubjectPrefix: "Demande CAO Mécanique",
       },
     },
     footer: {
-      tagline: "SolidWorks 2026 · Conception Mécanique · Tôlerie DFM · ISO 128",
-      rights: "Tous les rendus et plans techniques sont issus de SolidWorks.",
-      datum: "MMGS · 1ER DIÈDRE · ISO 2768-mK",
+      tagline: "SolidWorks 2026 · Tôlerie DFM · ISO 128",
+      rights: "Tous les rendus, développés et plans sont produits directement sous SolidWorks.",
+      datum: "MMGS · 1er Dièdre · ISO 2768-mK",
     },
   },
   de: {
     meta: {
-      title: "Zakaria Bendida Doukara — Portfolio Maschinenbau & SolidWorks CAD",
+      title: "Zakaria Bendida Doukara — Maschinenbau & SolidWorks Portfolio",
       description:
-        "Dreisprachiges Maschinenbau-Portfolio mit SolidWorks-2026-Baugruppen, Blechkonstruktion (DFM), ISO-128-Zeichnungen und kinematischen Animationen.",
+        "Konstruktionsdossiers aus SolidWorks 2026: kinematische Baugruppen, Blechgehäuse (DFM), 1:1-Laser-DXF-Abwicklungen und ISO-128-Zeichnungssätze.",
     },
     nav: {
-      projects: "Projekte",
-      capabilities: "Kompetenzen",
-      credentials: "Profil",
+      bench: "Werkbank",
+      archive: "Archiv",
+      lab: "Labor",
+      practice: "Praxis",
+      credentials: "Zeugnisse",
       contact: "Kontakt",
-      cta: "Kontakt aufnehmen",
+      themeLight: "Papier",
+      themeDark: "Dunkel",
     },
     hero: {
-      badge: "VERFÜGBAR · REMOTE & UMZUGSBEREIT",
-      role: "Maschinenbau-Konstrukteur (B.Sc.) · SolidWorks CAD-Spezialist",
-      kineticWords: [
-        "SolidWorks CAD",
-        "Blech & DFM",
-        "6-Achs-Kinematik",
-        "ISO-128-Pläne",
-      ],
-      headlineLine1: "Präzise",
-      headlineAccent: "SolidWorks",
-      headlineLine2: "Konstruktion & DFM.",
-      subheadline:
-        "Bachelor (Licence) in Maschinenbau – Konstruktionstechnik (USTO-MB, 2026). Ich entwickle fertigungsgerechte 3D-Baugruppen, Blechgehäuse für Laserschneiden und CNC-Abkantpressen sowie normgerechte ISO-128-Zeichnungen — kollisionsfrei geprüft.",
-      primaryCta: "CAD-Projekte ansehen",
-      secondaryCta: "WhatsApp Direkt",
-      certCta: "Zertifikat ansehen (PDF)",
-      kpis: [
-        { value: "04", label: "Leitprojekte", sub: "100% Nativ .SLDASM" },
-        { value: "70+", label: "Parametrische Teile", sub: "Master-Skelett / DFM" },
-        { value: "0,00", label: "Kollision (mm³)", sub: "360°-Prüfung bestanden" },
-        { value: "ISO 128", label: "Zeichnungsnorm", sub: "1. Winkel · MMGS" },
-      ],
-      viewportHint: "ECHTE SOLIDWORKS-2026-AUSGABEN",
-      switcherLabels: {
-        robot: "6-Achs-Arm",
-        stirling: "Stirling 360°",
-        cabinet: "IP65-Schrank",
+      sheetLabel: "DIN A1 · Dossier 2026 · Oran, Algerien",
+      mastheadLine1: "Mechanische Baugruppen,",
+      mastheadItalic: "für die Werkstatt gebaut,",
+      mastheadLine2: "nicht nur den Bildschirm.",
+      role: "Maschinenbau-Konstruktion · SolidWorks 2026",
+      intro:
+        "Ich bin Zakaria Bendida Doukara, Absolvent der Konstruktionstechnik (USTO-MB, 2026). Meine Modelle entstehen rund um reale Blechstärken, Abkantwerkzeuge, Passungen und ISO-128-Zeichnungen — auf 0,00 mm³ Kollision geprüft.",
+      primaryCta: "Vier Dossiers prüfen",
+      certCta: "Zertifikat PDF",
+      contactCta: "Direkt schreiben",
+      dragHint: "Ziehen zum Drehen",
+      caliperLabel: "Explosions-Messschieber",
+      modeShaded: "Schattiert",
+      modeWireframe: "Drahtgitter",
+      stages: {
+        overview: "Montiert",
+        joint: "Gelenkschnitt",
+        exploded: "Explosion",
+      },
+      titleBlock: {
+        titleLabel: "TITEL",
+        titleValue: "6-Achs-Arm & Planetengetriebe",
+        drawnLabel: "AUTOR",
+        softwareLabel: "KERN",
+        scopeLabel: "ARCHIV",
+        scopeValue: "04 Baugruppen · 70+ Teile",
+        auditLabel: "KOLLISION",
+        auditValue: "0,00 mm³",
+        standardLabel: "PROJEKTION",
+        standardValue: "ISO 128 · 1. Winkel · MMGS",
+        sheetLabel: "STATUS",
+        sheetValue: "Remote & umzugsbereit",
       },
     },
     workstation: {
-      brandTitle: "CAD-Workstation",
-      brandSub: "SOLIDWORKS 2026 · LIVE 3D",
-      nav: {
-        studio: "3D-Studio",
-        projects: "Projekte",
-        drawings: "ISO-Pläne",
-        capabilities: "Kompetenzen",
-        credentials: "Profil",
-        contact: "Kontakt",
-      },
-      assembliesLabel: "BAUGRUPPEN",
       viewModes: {
-        live3d: "3D Live",
-        video: "SW-Video",
-        renders: "Renderings",
+        live3d: "Live 3D-Ansicht",
       },
       shaders: {
-        metallic: "Metall",
+        metallic: "Schattiert",
         wireframe: "Drahtgitter",
         xray: "Röntgen",
-        fea: "FEA-Spannung",
+        fea: "Spannung",
       },
       controls: {
-        motionPlay: "Start",
-        motionPause: "Pause",
         explode: "Explosion",
-        reset: "Reset",
-        orbitHint: "ZIEHEN ZUM DREHEN · SCROLLEN ZUM ZOOMEN",
-        loadingMesh: "Lade SolidWorks-STL-Netz...",
-        realStlBadge: "NATIVES STL-NETZ",
-        liveRigBadge: "KINEMATIK-3D-RIG",
-        showAll: "Alle zeigen",
-      },
-      inspector: {
-        componentsTitle: "Komponenten",
-        telemetryTitle: "Prüf-Telemetrie",
-        interference: "Kollision",
-        openDossier: "Dossier öffnen",
-        openPdf: "ISO-Plan PDF",
-        loadInStudio: "Im 3D-Studio öffnen",
-      },
-      blueprints: {
-        front: "VORDERANSICHT",
-        top: "DRAUFSICHT",
-        side: "SCHNITT A-A",
-        iso: "ISOMETRIE ISO",
+        orbitHint: "Ziehen zum Drehen · Scrollen zum Zoomen",
+        loadingMesh: "Lade SolidWorks-STL-Netz…",
       },
       compare: {
-        eyebrow: "INTERAKTIVE DFM-INSPEKTION",
-        title: "Ziehen zum Vergleich: Montiert ↔ Explosion",
-        assembled: "MONTIERT",
-        exploded: "EXPLOSION",
-        dragHint: "ZIEHEN",
+        eyebrow: "Schnitt- & Explosionsprüfung",
+        title: "Montierter Zustand gegen Explosionsansicht",
+        assembled: "Montiert",
+        exploded: "Explosion",
         cabinetLabel: "IP65-Schrank",
         robotLabel: "6-Achs-Arm",
       },
       gearLab: {
-        title: "Live-Zahnradgetriebe-Labor",
-        sub: "Echte Kinematik (Z₁=16 / Z₂=24 / Z₃=12)",
-        rpmLabel: "Eingangsdrehzahl",
-        ratioLabel: "Übersetzung i",
+        eyebrow: "Instrument 02",
+        title: "Stirnradgetriebe-Prüfstand",
+        sub: "Fester Achsabstand (Z₁ = 16 / Z₂ = 24 / Z₃ = 12)",
+        rpmLabel: "Eingang",
         reverseBtn: "Umkehren",
       },
     },
-    projects: {
-      eyebrow: "AUSGEWÄHLTE CAD-DOSSIERS",
-      title: "SolidWorks-Konstruktionsprojekte",
+    lab: {
+      eyebrow: "Werkstatt-Tisch",
+      title: "Zwei kleine Werkzeuge für den Alltag.",
       subtitle:
-        "Jedes Modell ist eine echte parametrische SolidWorks-2026-Baugruppe — geprüft auf Kollisionsfreiheit, Fertigungsgerechtigkeit und ISO-Normung. Keine KI-generierten Bilder.",
+        "Vor dem DXF-Export oder der Wellenauslegung prüfe ich Biegeverkürzungen an realen V-Gesenken sowie Übersetzungen direkt hier.",
+      sheetMetal: {
+        eyebrow: "Instrument 01",
+        title: "Luftbiegen & K-Faktor",
+        sub: "Referenzschenkel 60 × 40 mm, Rᵢ = t",
+        materialLabel: "Werkstoff & Gesenk",
+        angleLabel: "Biegewinkel",
+        punchLabel: "Stempel",
+        radiusLabel: "Innenradius Rᵢ",
+        allowanceLabel: "Ausgleich BA",
+        vDieLabel: "Gesenkweite V",
+        flatLengthLabel: "Zuschnitt (60+40)",
+        flangeNote: "Die gestrichelte Linie zeigt die neutrale Faser bei K · t ab der Innenseite.",
+      },
+    },
+    projects: {
+      eyebrow: "Archiv · 01 — 04",
+      title: "Vier native SolidWorks-Baugruppen.",
+      subtitle:
+        "Jede Ansicht, jeder Schnitt, jede Abwicklung und jedes PDF unten stammt direkt aus SolidWorks 2026. Keine KI-generierten Bilder.",
       filters: {
-        all: "Alle Projekte",
-        robotics: "Robotik & Kinematik",
-        sheetMetal: "Blech & DFM",
-        thermal: "Thermische Maschinen",
+        all: "Alle (04)",
+        robotics: "Robotik",
+        sheetMetal: "Blech",
+        thermal: "Thermik",
+      },
+      ledgerCols: {
+        no: "Nr.",
+        assembly: "Baugruppe & Titel",
+        parts: "Umfang",
+        standard: "Norm",
+        action: "Dossier",
       },
       inspectBtn: "Dossier öffnen",
-      drawingBtn: "ISO-Zeichnung PDF",
-      partsLabel: "Bauteile",
-      massLabel: "Masse / Größe",
+      drawingBtn: "ISO PDF",
+      partsLabel: "Teile",
+      massLabel: "Masse / Maß",
       standardLabel: "Norm",
+      previewLabel: "Tafelvorschau",
       modal: {
-        close: "Dossier schließen",
-        challengeTitle: "Technischer Kontext & Architektur",
-        dfmTitle: "DFM-Entscheidungen & Prüfung",
-        specsTitle: "Geprüfte Technische Daten",
-        deliverablesTitle: "Fertigungsunterlagen",
-        openDrawing: "ISO-Gesamtzeichnung öffnen (PDF)",
-        whatsappSimilar: "Ähnliches Projekt anfragen",
-        mediaTabVideo: "3D-Animation",
-        zoomHint: "Zum Vergrößern klicken",
-        assemblyLabel: "BAUGRUPPE",
+        close: "Schließen",
+        challengeTitle: "Aufgabe & Architektur",
+        dfmTitle: "Fertigungs- & Prüfnotizen",
+        specsTitle: "Geprüfte Daten",
+        deliverablesTitle: "Lieferumfang",
+        openDrawing: "ISO-128-PDF öffnen",
+        whatsappSimilar: "Per WhatsApp anfragen",
+        mediaTabVideo: "Bewegungsvideo",
+        zoomHint: "Klicken zum Vergrößern",
+        assemblyLabel: "DATEI",
       },
     },
     capabilities: {
-      eyebrow: "INGENIEURDISZIPLINEN",
-      title: "Kernkompetenzen in CAD & Fertigung",
+      eyebrow: "Vom Schreibtisch in die Fertigung",
+      title: "Praxis & Lieferumfang.",
       subtitle:
-        "Durchgängige Top-Down-Konstruktion: von der thermodynamischen oder kinematischen Auslegung bis zu 1:1-DXF-Abwicklungen und ISO-Zeichnungssätzen.",
+        "CAD ist für mich Fertigungsdokumentation, keine Dekoration. Feature-Bäume bleiben editierbar, Biegetabellen passen zum Werkzeugpark und jede Toleranz hat einen Grund.",
+      deliverablesLabel: "Übliches Übergabepaket",
+      deliverablesSummary: [
+        "Native .SLDASM- / .SLDPRT-Daten mit klaren Gleichungen",
+        "Neutrale STEP-AP214-/AP242-Baugruppen",
+        "Laserfertige 1:1-DXF-Abwicklungen ohne Textebenen",
+        "ISO-128-PDFs (1. Winkel), Schnitt A-A & Stückliste",
+        "Statische & 360°-Kollisionsprüfberichte",
+      ],
       items: [
         {
-          code: "CAP-01",
+          code: "01",
           icon: "box",
-          title: "Parametrische 3D-Baugruppen & Kinematik",
+          title: "Parametrisches 3D & Kinematik",
           description:
-            "Hybride Master-Skelett-Methodik, gleichungsgesteuerte Bauteile, komplexe Baugruppen mit mechanischen Verknüpfungen und 360°-Kollisionsprüfung.",
+            "Top-Down-Master-Skelett, gleichungsgesteuerte Teile, benannte Winkelverknüpfungen und Hüllkurvenprüfung vor der Fertigung.",
           tags: ["SolidWorks 2026", "Master-Skelett", "STEP AP214/242"],
         },
         {
-          code: "CAP-02",
+          code: "02",
           icon: "layers",
-          title: "Blechkonstruktion & CNC-Abkant-DFM",
+          title: "Blechkonstruktion & CNC-Abkanten",
           description:
-            "Biegetabellen mit K-Faktor, V-Gesenk-Abstimmung, Normalschnitte, geschlossene WIG-Ecken, PEM-Einpressbefestiger und laserfertige 1:1-DXF-Abwicklungen.",
-          tags: ["DC01 / AISI 304", "IP65 / IK10", "1:1 DXF"],
+            "Luftbiegetabellen (K-Faktor je V-Gesenk), Normalschnitte, WIG-geschlossene Ecken, PEM-Muttern und saubere 1:1-DXF.",
+          tags: ["DC01 / 1.4301", "IP65 / IK10", "1:1 DXF"],
         },
         {
-          code: "CAP-03",
+          code: "03",
           icon: "ruler",
-          title: "ISO-128-Zeichnungen & Form-/Lagetoleranzen",
+          title: "ISO-128-Zeichnungen & GPS",
           description:
-            "Europäische Projektion (1. Winkel), Schnittansichten (A-A), dynamische Stücklisten (BOM), Biegetabellen, Funktionsbemaßung und ISO 2768-mK.",
+            "Europäische Projektion (1. Winkel), Schnittansichten A-A, dynamische Stücklisten, Biegetabellen und ISO 2768-mK.",
           tags: ["ISO 128", "ISO 2768-mK", "GPS & BOM"],
         },
         {
-          code: "CAP-04",
+          code: "04",
           icon: "cpu",
-          title: "SolidWorks-Automatisierung (VBA-Makros)",
+          title: "SolidWorks-VBA-Automatisierung",
           description:
-            "Maßgeschneiderte SolidWorks-API-/VBA-Makros zur Beschleunigung wiederkehrender Konstruktionen, Verknüpfungssteuerung sowie Batch-STEP/PDF/DXF-Exporte.",
+            "Praxisnahe Makros für Bewegungsdurchläufe, Batch-Exporte (STEP/DXF/PDF) und weniger Routinearbeit beim Zeichnen.",
           tags: ["SolidWorks API", "VBA-Makros", "Batch-Export"],
         },
       ],
-      workflowEyebrow: "ARBEITSABLAUF",
-      workflowTitle: "Vom Lastenheft zur fertigen Zeichnung",
+      workflowTitle: "Ablauf am Tisch",
       workflow: [
         {
           num: "01",
-          title: "Vorgaben & Auslegung",
-          detail: "Normen, Lasten, Spiele, K-Faktoren und Kinematik vorab definieren.",
+          title: "Normen & Auslegung",
+          detail: "Werkstoffe, Spiele, K-Faktoren und Fertigungsverfahren vorab festlegen.",
         },
         {
           num: "02",
-          title: "Parametrisches CAD",
-          detail: "Saubere Feature-Bäume, benannte Gleichungen und stabile Verknüpfungen.",
+          title: "Parametrisches Modell",
+          detail: "Saubere Feature-Bäume mit benannten Gleichungen und stabilen Bezugsebenen.",
         },
         {
           num: "03",
           title: "DFM & Kollisionscheck",
-          detail: "Masseneigenschaften sowie statische & 360°-Kollisionsprüfung auf 0,00 mm³.",
+          detail: "Massen prüfen sowie statische und 360°-Kollisionsanalysen fahren.",
         },
         {
           num: "04",
-          title: "ISO-Unterlagen",
-          detail: "2D-PDF-Zeichnungen, Stücklisten, Biegetabellen, 1:1-DXF und STEP-Daten.",
+          title: "Werkstattunterlagen",
+          detail: "ISO-128-PDFs, Stücklisten, Biegetabellen, 1:1-DXF und STEP liefern.",
         },
       ],
     },
     credentials: {
-      eyebrow: "AUSBILDUNG & NACHWEISE",
-      title: "Studium, Zertifikat & Sprachen",
+      eyebrow: "Werdegang & Nachweise",
+      title: "Abschluss, Zertifikat & Arbeitssprachen.",
       subtitle:
-        "Fundierte Ausbildung in der Konstruktionstechnik kombiniert mit mehrsprachiger Einsatzbereitschaft für internationale Ingenieurteams.",
+        "Fundierte Ausbildung in der Konstruktionstechnik in Oran mit geprüften Unterlagen für europäische Ingenieurteams.",
       education: {
-        label: "ABSCHLUSS · 2026",
-        degree: "Bachelor of Science (Licence) in Maschinenbau",
-        field: "Schwerpunkt: Konstruktionstechnik (Construction Mécanique)",
+        label: "Abschluss · 2026",
+        degree: "B.Sc. (Licence) in Maschinenbau",
+        field: "Konstruktionstechnik (Construction Mécanique)",
         institution: "USTO-MB — Universität für Wissenschaft und Technologie Oran",
-        location: "Mohamed Boudiaf · Oran, Algerien",
+        location: "Oran, Algerien",
         year: "Jahrgang 2026",
         highlights: [
-          "3D-CAD-Konstruktion, mechanische Baugruppen und Zeichnungen nach ISO 128",
-          "Maschinenelemente, Funktionsbemaßung, Toleranzen (GPS) und Werkstofftechnik",
-          "Thermodynamische & kinematische Auslegung am Beispiel von Stirlingmotoren",
+          "3D-CAD-Konstruktion, mechanische Baugruppen und ISO-128-Zeichnungen",
+          "Maschinenelemente, Funktionsbemaßung, GPS und Werkstoffkunde",
+          "Thermodynamische & kinematische Auslegung an Stirlingmotoren",
         ],
       },
       certificates: {
-        label: "GEPRÜFTE DOKUMENTE",
-        title: "Offizielles Zertifikat (Direkt-PDF)",
+        label: "Archivkopie",
+        stamp: "Geprüftes PDF",
+        title: "Offizielles Zertifikat",
         description:
-          "Öffnen Sie mein geprüftes deutsches Zertifikat direkt als PDF auf Google Drive oder durchsuchen Sie das vollständige dreisprachige Archiv.",
-        primaryBtn: "Deutsches Zertifikat öffnen (PDF)",
-        folderBtn: "Alle Zertifikate ansehen",
-        badge: "GOOGLE DRIVE · LESEZUGRIFF",
+          "Lesen Sie mein deutsches Zertifikat direkt bei Google Drive oder öffnen Sie den Ordner mit den EN-/FR-Fassungen.",
+        primaryBtn: "Deutsches PDF öffnen",
+        folderBtn: "Alle Zertifikatsdateien",
+        badge: "Öffentlicher Drive-Link",
       },
       languages: {
-        label: "KOMMUNIKATION",
-        title: "Sprachkenntnisse",
+        label: "Sprachen",
+        title: "Arbeitssprachen",
         items: [
           { name: "Arabisch", level: "Muttersprache", percent: 100 },
           { name: "Französisch", level: "Fließend", percent: 90 },
-          { name: "Englisch", level: "Sehr gute Kenntnisse", percent: 82 },
-          { name: "Deutsch", level: "A1 / A2 (im Ausbau)", percent: 35 },
+          { name: "Englisch", level: "Technisch & B2B", percent: 82 },
+          { name: "Deutsch", level: "A1 / A2 · Im Ausbau", percent: 35 },
         ],
       },
     },
     contact: {
-      eyebrow: "KONTAKT AUFNEHMEN",
-      title: "Bereit für Ihr Konstruktionsteam",
+      eyebrow: "Korrespondenz",
+      title: "Verfügbar für Stellen & CAD-Pakete.",
       subtitle:
-        "Verfügbar für Stellen in der mechanischen Konstruktion / SolidWorks CAD, Praktika oder freiberufliche CAD-Projekte. Direkter Kontakt per WhatsApp oder E-Mail.",
+        "Wenn Sie Blechbaugruppen bereinigen, ISO-128-Zeichnungen abbauen oder Ihr Konstruktionsteam verstärken möchten, schreiben Sie mir direkt.",
+      invitation: "Sprechen wir über Ihre Bauteile statt über Folien.",
       locationLabel: "Standort",
-      locationValue: "Oran, Algerien (Remote / Umzugsbereit)",
+      locationValue: "Oran, Algerien (MEZ / UTC+1)",
       availabilityLabel: "Status",
       availabilityValue: "Offen für Festanstellung & Projekte",
       phoneLabel: "Telefon",
       emailLabel: "E-Mail",
-      whatsappLabel: "WhatsApp Direkt",
-      linkedinLabel: "LinkedIn-Profil",
+      whatsappLabel: "WhatsApp",
+      linkedinLabel: "LinkedIn",
       copyEmail: "Kopieren",
-      copiedEmail: "Kopiert!",
+      copiedEmail: "Kopiert",
       form: {
-        title: "Schnelle Projektanfrage",
-        nameLabel: "Ihr Name",
-        namePlaceholder: "z. B. Lukas Meyer",
-        orgLabel: "Unternehmen / Büro",
-        orgPlaceholder: "z. B. Metallbau GmbH",
-        typeLabel: "Anfrageart",
+        title: "Direktes Anfrageblatt",
+        nameLabel: "Name",
+        namePlaceholder: "Lukas Meyer",
+        orgLabel: "Firma oder Werkstatt",
+        orgPlaceholder: "Metallbau Meyer GmbH",
+        typeLabel: "Betreff",
         types: [
           "Stelle als CAD-Konstrukteur",
-          "Freelance SolidWorks-Projekt",
-          "Blechkonstruktion / DFM",
-          "Technische Zeichnung (ISO 128)",
+          "Freelance SolidWorks-Paket",
+          "Blech / DXF-Vorbereitung",
+          "ISO-128-Zeichnungsrückstand",
         ],
-        msgLabel: "Projektbeschreibung oder Nachricht",
-        msgPlaceholder: "Zeitrahmen, Umfang und benötigte Formate (SLDPRT, STEP, DXF, ISO PDF)...",
+        msgLabel: "Kurze Nachricht",
+        msgPlaceholder: "Umfang, Termin, Blechstärke oder benötigte Formate (SLDPRT, STEP, DXF, PDF).",
         sendEmail: "Per E-Mail senden",
         sendWhatsapp: "Per WhatsApp senden",
         emailSubjectPrefix: "CAD-Konstruktionsanfrage",
       },
     },
     footer: {
-      tagline: "SolidWorks 2026 · Konstruktionstechnik · Blech-DFM · ISO 128",
-      rights: "Alle technischen Renderings & Zeichnungen stammen aus SolidWorks.",
-      datum: "MMGS · 1. WINKEL · ISO 2768-mK",
+      tagline: "SolidWorks 2026 · Blech-DFM · ISO 128",
+      rights: "Alle Renderings, Abwicklungen und Zeichnungen stammen direkt aus SolidWorks.",
+      datum: "MMGS · 1. Winkel · ISO 2768-mK",
     },
   },
 };
