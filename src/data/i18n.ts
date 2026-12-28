@@ -148,6 +148,7 @@ export interface Translation {
     subtitle: string;
     filters: {
       all: string;
+      cnc: string;
       robotics: string;
       sheetMetal: string;
       thermal: string;
@@ -278,7 +279,7 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
       role: "Mechanical Design · SolidWorks 2026",
       intro:
         "I am Zakaria Bendida Doukara, a mechanical construction graduate (USTO-MB, 2026). I model assemblies around real sheet gauges, press-brake tooling, bearing fits, and ISO 128 drawings — checked to 0.00 mm³ interference before anything reaches a laser table or mill.",
-      primaryCta: "Inspect four dossiers",
+      primaryCta: "Inspect five dossiers",
       certCta: "Certificate PDF",
       contactCta: "Write directly",
       dragHint: "Drag to orbit model",
@@ -296,7 +297,7 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
         drawnLabel: "AUTHOR",
         softwareLabel: "KERNEL",
         scopeLabel: "ARCHIVE",
-        scopeValue: "04 Assemblies · 70+ Parts",
+        scopeValue: "05 Assemblies · 110+ Parts",
         auditLabel: "CLASH AUDIT",
         auditValue: "0.00 mm³",
         standardLabel: "PROJECTION",
@@ -356,12 +357,13 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
       },
     },
     projects: {
-      eyebrow: "Archive · 01 — 04",
-      title: "Four native SolidWorks assemblies.",
+      eyebrow: "Archive · 01 — 05",
+      title: "Five native SolidWorks assemblies.",
       subtitle:
         "Every image, cutaway, flat pattern, and PDF below comes straight from SolidWorks 2026. No conceptual mockups, no generated renders.",
       filters: {
-        all: "All (04)",
+        all: "All (05)",
+        cnc: "CNC & Machinery",
         robotics: "Robotics",
         sheetMetal: "Sheet Metal",
         thermal: "Thermal",
@@ -568,7 +570,7 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
       role: "Conception Mécanique · SolidWorks 2026",
       intro:
         "Je suis Zakaria Bendida Doukara, licencié en Construction Mécanique (USTO-MB, 2026). Je conçois à partir des épaisseurs réelles, de l’outillage de pliage, des ajustements et des normes ISO 128 — avec vérification à 0,00 mm³ d’interférence avant toute découpe.",
-      primaryCta: "Consulter les 4 dossiers",
+      primaryCta: "Consulter les 5 dossiers",
       certCta: "Certificat PDF",
       contactCta: "Écrire directement",
       dragHint: "Glisser pour pivoter",
@@ -586,7 +588,7 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
         drawnLabel: "AUTEUR",
         softwareLabel: "NOYAU",
         scopeLabel: "ARCHIVES",
-        scopeValue: "04 Assemblages · 70+ Pièces",
+        scopeValue: "05 Assemblages · 110+ Pièces",
         auditLabel: "INTERFÉRENCE",
         auditValue: "0,00 mm³",
         standardLabel: "PROJECTION",
@@ -646,12 +648,13 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
       },
     },
     projects: {
-      eyebrow: "Archives · 01 — 04",
-      title: "Quatre assemblages natifs SolidWorks.",
+      eyebrow: "Archives · 01 — 05",
+      title: "Cinq assemblages natifs SolidWorks.",
       subtitle:
         "Chaque vue, coupe, développé à plat et plan PDF ci-dessous provient directement de SolidWorks 2026. Aucun visuel généré par IA.",
       filters: {
-        all: "Tous (04)",
+        all: "Tous (05)",
+        cnc: "CNC & Machines",
         robotics: "Robotique",
         sheetMetal: "Tôlerie",
         thermal: "Thermique",
@@ -858,7 +861,7 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
       role: "Maschinenbau-Konstruktion · SolidWorks 2026",
       intro:
         "Ich bin Zakaria Bendida Doukara, Absolvent der Konstruktionstechnik (USTO-MB, 2026). Meine Modelle entstehen rund um reale Blechstärken, Abkantwerkzeuge, Passungen und ISO-128-Zeichnungen — auf 0,00 mm³ Kollision geprüft.",
-      primaryCta: "Vier Dossiers prüfen",
+      primaryCta: "Fünf Dossiers prüfen",
       certCta: "Zertifikat PDF",
       contactCta: "Direkt schreiben",
       dragHint: "Ziehen zum Drehen",
@@ -876,7 +879,7 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
         drawnLabel: "AUTOR",
         softwareLabel: "KERN",
         scopeLabel: "ARCHIV",
-        scopeValue: "04 Baugruppen · 70+ Teile",
+        scopeValue: "05 Baugruppen · 110+ Teile",
         auditLabel: "KOLLISION",
         auditValue: "0,00 mm³",
         standardLabel: "PROJEKTION",
@@ -936,12 +939,13 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
       },
     },
     projects: {
-      eyebrow: "Archiv · 01 — 04",
-      title: "Vier native SolidWorks-Baugruppen.",
+      eyebrow: "Archiv · 01 — 05",
+      title: "Fünf native SolidWorks-Baugruppen.",
       subtitle:
         "Jede Ansicht, jeder Schnitt, jede Abwicklung und jedes PDF unten stammt direkt aus SolidWorks 2026. Keine KI-generierten Bilder.",
       filters: {
-        all: "Alle (04)",
+        all: "Alle (05)",
+        cnc: "CNC & Maschinen",
         robotics: "Robotik",
         sheetMetal: "Blech",
         thermal: "Thermik",

@@ -91,7 +91,7 @@ export function CredentialsSection() {
               href={certUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-between border border-[var(--ink)] bg-[var(--ink)] px-4 py-2.5 font-mono text-[10.5px] font-medium tracking-[0.08em] text-[var(--bg)] uppercase transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white"
+              className="inline-flex items-center justify-between border border-[var(--ink)] bg-[var(--ink)] px-4 py-2.5 font-mono text-[10.5px] font-medium tracking-[0.08em] text-[var(--bg)] uppercase transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
             >
               <span>{t.credentials.certificates.primaryBtn}</span>
               <ArrowUpRight className="h-3.5 w-3.5" />

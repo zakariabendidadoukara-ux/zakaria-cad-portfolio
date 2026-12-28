@@ -41,7 +41,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-theme="light"
+      data-theme="dark"
       className={`${ibmPlexSans.variable} ${instrumentSerif.variable} ${ibmPlexMono.variable} bg-[var(--bg)]`}
     >
       <body className="min-h-screen bg-[var(--bg)] font-sans text-[var(--ink)] antialiased selection:bg-[var(--accent-soft)] selection:text-[var(--ink)]">

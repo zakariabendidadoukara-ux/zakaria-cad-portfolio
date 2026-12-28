@@ -25,6 +25,7 @@
   --border: #cfc9bc;
   --accent: #163c6b;
   --accent-hover: #0f2b4d;
+  --accent-ink: #ffffff;
   --accent-soft: rgba(22, 60, 107, 0.08);
   --stamp: #c43b27;
   --stamp-soft: rgba(196, 59, 39, 0.09);
@@ -33,19 +34,20 @@
 }
 
 [data-theme="dark"] {
-  --bg: #0e1116;
-  --surface: #141820;
-  --elevated: #1a202b;
-  --ink: #efece6;
-  --muted: #939aa8;
-  --border: #252b37;
-  --accent: #6aa6eb;
-  --accent-hover: #89b9f0;
-  --accent-soft: rgba(106, 166, 235, 0.12);
-  --stamp: #df5540;
-  --stamp-soft: rgba(223, 85, 64, 0.14);
-  --grid-hairline: rgba(239, 236, 230, 0.05);
-  --canvas-bg: #0e1116;
+  --bg: #0a0a0a;
+  --surface: #111113;
+  --elevated: #18181b;
+  --ink: #ffffff;
+  --muted: #a1a1aa;
+  --border: rgba(212, 175, 55, 0.22);
+  --accent: #d4af37;
+  --accent-hover: #e5c158;
+  --accent-ink: #0a0a0a;
+  --accent-soft: rgba(212, 175, 55, 0.12);
+  --stamp: #d4af37;
+  --stamp-soft: rgba(212, 175, 55, 0.12);
+  --grid-hairline: rgba(212, 175, 55, 0.045);
+  --canvas-bg: #0a0a0a;
 }
 
 html,
@@ -155,4 +157,25 @@ input[type="range"].cad-slider::-moz-range-thumb {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--accent);
+}
+
+/* Lightweight GPU-accelerated Hero ambient motion */
+@keyframes heroAmbientScale {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.04);
+  }
+}
+
+.hero-ambient-motion {
+  animation: heroAmbientScale 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-ambient-motion {
+    animation: none;
+  }
 }

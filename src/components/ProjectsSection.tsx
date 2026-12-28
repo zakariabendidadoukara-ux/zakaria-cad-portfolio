@@ -20,6 +20,7 @@ if (typeof window !== "undefined") {
 type FilterValue = "all" | ProjectCategory;
 
 const EDITORIAL_SPANS = [
+  "lg:col-span-12",
   "lg:col-span-7",
   "lg:col-span-5",
   "lg:col-span-5",
@@ -37,6 +38,7 @@ export function ProjectsSection() {
 
   const filterOptions: { value: FilterValue; label: string }[] = [
     { value: "all", label: t.projects.filters.all },
+    { value: "cnc", label: t.projects.filters.cnc },
     { value: "robotics", label: t.projects.filters.robotics },
     { value: "sheet-metal", label: t.projects.filters.sheetMetal },
     { value: "thermal", label: t.projects.filters.thermal },
@@ -257,10 +259,12 @@ export function ProjectsSection() {
             filter === "all"
               ? EDITORIAL_SPANS[idx % EDITORIAL_SPANS.length]
               : "lg:col-span-6";
+          const isFeatured = filter === "all" && idx === 0;
           const isLeftCol =
-            filter === "all" ? idx === 0 || idx === 2 : idx % 2 === 0;
-          const aspectClass =
-            filter === "all" && (idx === 0 || idx === 3)
+            filter === "all" ? idx === 1 || idx === 3 : idx % 2 === 0;
+          const aspectClass = isFeatured
+            ? "aspect-[16/10]"
+            : filter === "all" && (idx === 1 || idx === 4)
               ? "aspect-[16/10]"
               : "aspect-[4/3]";
 
@@ -272,100 +276,191 @@ export function ProjectsSection() {
                 isLeftCol ? "lg:border-r" : ""
               } ${spanClass}`}
             >
-              <div>
-                {/* Top plate caption rule */}
-                <div className="mb-3 flex items-center justify-between gap-3 font-mono text-[10px] tracking-[0.08em] text-[var(--muted)] uppercase">
-                  <span className="truncate">
-                    <span className="font-semibold text-[var(--stamp)]">
-                      {project.code}
-                    </span>
-                    <span className="mx-2 text-[var(--border)]">/</span>
-                    <span className="text-[var(--ink)]">{project.assemblyFile}</span>
-                  </span>
-                  <span className="shrink-0">{project.year}</span>
-                </div>
+              {isFeatured ? (
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center lg:gap-10">
+                  <div className="lg:col-span-7">
+                    <div className="mb-3 flex items-center justify-between gap-3 font-mono text-[10px] tracking-[0.08em] text-[var(--muted)] uppercase">
+                      <span className="truncate">
+                        <span className="font-semibold text-[var(--stamp)]">
+                          {project.code}
+                        </span>
+                        <span className="mx-2 text-[var(--border)]">/</span>
+                        <span className="text-[var(--ink)]">{project.assemblyFile}</span>
+                      </span>
+                      <span className="shrink-0">{project.year}</span>
+                    </div>
 
-                {/* Hairline Image Frame */}
-                <button
-                  type="button"
-                  onClick={() => setSelected(project)}
-                  className={`relative block w-full cursor-pointer overflow-hidden border border-[var(--border)] bg-[var(--elevated)] ${aspectClass}`}
-                >
-                  <img
-                    src={project.coverImage}
-                    alt={project.title[lang]}
-                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                  />
-                </button>
-
-                {/* Title & Summary */}
-                <h3
-                  onClick={() => setSelected(project)}
-                  className="mt-5 cursor-pointer text-[1.45rem] font-medium leading-[1.15] tracking-[-0.02em] text-[var(--ink)] transition-colors group-hover:text-[var(--accent)] sm:text-[1.7rem]"
-                >
-                  {project.title[lang]}
-                </h3>
-                <p className="mt-1.5 font-mono text-[10.5px] text-[var(--muted)]">
-                  {project.subtitle[lang]}
-                </p>
-                <p className="mt-3 text-[13.5px] leading-[1.65] text-[var(--muted)]">
-                  {project.summary[lang]}
-                </p>
-              </div>
-
-              <div className="mt-6">
-                {/* 3-Cell Hairline Spec Strip */}
-                <div className="grid grid-cols-3 divide-x divide-[var(--border)] border border-[var(--border)] bg-[var(--surface)]">
-                  <div className="px-3 py-2.5">
-                    <div className="font-mono text-[8.5px] tracking-[0.12em] text-[var(--muted)] uppercase">
-                      {t.projects.partsLabel}
-                    </div>
-                    <div className="mt-0.5 font-mono text-[11px] font-medium text-[var(--ink)]">
-                      {project.partsCount}
-                    </div>
-                  </div>
-                  <div className="px-3 py-2.5">
-                    <div className="font-mono text-[8.5px] tracking-[0.12em] text-[var(--muted)] uppercase">
-                      {t.projects.massLabel}
-                    </div>
-                    <div className="mt-0.5 font-mono text-[11px] font-medium text-[var(--accent)]">
-                      {project.massOrSize}
-                    </div>
-                  </div>
-                  <div className="px-3 py-2.5">
-                    <div className="font-mono text-[8.5px] tracking-[0.12em] text-[var(--muted)] uppercase">
-                      {t.projects.standardLabel}
-                    </div>
-                    <div className="mt-0.5 truncate font-mono text-[11px] font-medium text-[var(--ink)]">
-                      {project.standard}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Actions */}
-                <div className="mt-4 flex flex-wrap items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setSelected(project)}
-                    className="inline-flex cursor-pointer items-center gap-2 border border-[var(--ink)] bg-[var(--ink)] px-4 py-2 font-mono text-[10px] font-medium tracking-[0.1em] text-[var(--bg)] uppercase transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white"
-                  >
-                    <span>{t.projects.inspectBtn}</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </button>
-
-                  {project.drawingPdfUrl && (
-                    <a
-                      href={project.drawingPdfUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 font-mono text-[10px] font-medium tracking-[0.1em] text-[var(--ink)] uppercase transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                    <button
+                      type="button"
+                      onClick={() => setSelected(project)}
+                      className={`relative block w-full cursor-pointer overflow-hidden border border-[var(--border)] bg-[#dedede] ${aspectClass}`}
                     >
-                      <FileText className="h-3.5 w-3.5 text-[var(--stamp)]" />
-                      <span>{t.projects.drawingBtn}</span>
-                    </a>
-                  )}
+                      <img
+                        src={project.coverImage}
+                        alt={project.title[lang]}
+                        className="h-full w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                      />
+                    </button>
+                  </div>
+
+                  <div className="flex flex-col justify-between lg:col-span-5">
+                    <div>
+                      <span className="inline-block border border-[var(--stamp)]/40 bg-[var(--stamp-soft)] px-2.5 py-0.5 font-mono text-[9.5px] font-semibold tracking-[0.12em] text-[var(--stamp)] uppercase">
+                        {project.statusTag}
+                      </span>
+                      <h3
+                        onClick={() => setSelected(project)}
+                        className="mt-4 cursor-pointer text-[1.65rem] font-medium leading-[1.12] tracking-[-0.025em] text-[var(--ink)] transition-colors group-hover:text-[var(--accent)] sm:text-[2.1rem]"
+                      >
+                        {project.title[lang]}
+                      </h3>
+                      <p className="mt-2 font-mono text-[11px] text-[var(--muted)]">
+                        {project.subtitle[lang]}
+                      </p>
+                      <p className="mt-4 text-[14px] leading-[1.68] text-[var(--muted)]">
+                        {project.summary[lang]}
+                      </p>
+                    </div>
+
+                    <div className="mt-6">
+                      <div className="grid grid-cols-3 divide-x divide-[var(--border)] border border-[var(--border)] bg-[var(--surface)]">
+                        <div className="px-3 py-2.5">
+                          <div className="font-mono text-[8.5px] tracking-[0.12em] text-[var(--muted)] uppercase">
+                            {t.projects.partsLabel}
+                          </div>
+                          <div className="mt-0.5 font-mono text-[11px] font-medium text-[var(--ink)]">
+                            {project.partsCount}
+                          </div>
+                        </div>
+                        <div className="px-3 py-2.5">
+                          <div className="font-mono text-[8.5px] tracking-[0.12em] text-[var(--muted)] uppercase">
+                            {t.projects.massLabel}
+                          </div>
+                          <div className="mt-0.5 font-mono text-[11px] font-medium text-[var(--accent)]">
+                            {project.massOrSize}
+                          </div>
+                        </div>
+                        <div className="px-3 py-2.5">
+                          <div className="font-mono text-[8.5px] tracking-[0.12em] text-[var(--muted)] uppercase">
+                            {t.projects.standardLabel}
+                          </div>
+                          <div className="mt-0.5 truncate font-mono text-[11px] font-medium text-[var(--ink)]">
+                            {project.standard}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="mt-5 flex flex-wrap items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setSelected(project)}
+                          className="inline-flex cursor-pointer items-center gap-2 border border-[var(--ink)] bg-[var(--ink)] px-5 py-2.5 font-mono text-[10px] font-medium tracking-[0.1em] text-[var(--bg)] uppercase transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
+                        >
+                          <span>{t.projects.inspectBtn}</span>
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <>
+                  <div>
+                    {/* Top plate caption rule */}
+                    <div className="mb-3 flex items-center justify-between gap-3 font-mono text-[10px] tracking-[0.08em] text-[var(--muted)] uppercase">
+                      <span className="truncate">
+                        <span className="font-semibold text-[var(--stamp)]">
+                          {project.code}
+                        </span>
+                        <span className="mx-2 text-[var(--border)]">/</span>
+                        <span className="text-[var(--ink)]">{project.assemblyFile}</span>
+                      </span>
+                      <span className="shrink-0">{project.year}</span>
+                    </div>
+
+                    {/* Hairline Image Frame */}
+                    <button
+                      type="button"
+                      onClick={() => setSelected(project)}
+                      className={`relative block w-full cursor-pointer overflow-hidden border border-[var(--border)] bg-[var(--elevated)] ${aspectClass}`}
+                    >
+                      <img
+                        src={project.coverImage}
+                        alt={project.title[lang]}
+                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                      />
+                    </button>
+
+                    {/* Title & Summary */}
+                    <h3
+                      onClick={() => setSelected(project)}
+                      className="mt-5 cursor-pointer text-[1.45rem] font-medium leading-[1.15] tracking-[-0.02em] text-[var(--ink)] transition-colors group-hover:text-[var(--accent)] sm:text-[1.7rem]"
+                    >
+                      {project.title[lang]}
+                    </h3>
+                    <p className="mt-1.5 font-mono text-[10.5px] text-[var(--muted)]">
+                      {project.subtitle[lang]}
+                    </p>
+                    <p className="mt-3 text-[13.5px] leading-[1.65] text-[var(--muted)]">
+                      {project.summary[lang]}
+                    </p>
+                  </div>
+
+                  <div className="mt-6">
+                    {/* 3-Cell Hairline Spec Strip */}
+                    <div className="grid grid-cols-3 divide-x divide-[var(--border)] border border-[var(--border)] bg-[var(--surface)]">
+                      <div className="px-3 py-2.5">
+                        <div className="font-mono text-[8.5px] tracking-[0.12em] text-[var(--muted)] uppercase">
+                          {t.projects.partsLabel}
+                        </div>
+                        <div className="mt-0.5 font-mono text-[11px] font-medium text-[var(--ink)]">
+                          {project.partsCount}
+                        </div>
+                      </div>
+                      <div className="px-3 py-2.5">
+                        <div className="font-mono text-[8.5px] tracking-[0.12em] text-[var(--muted)] uppercase">
+                          {t.projects.massLabel}
+                        </div>
+                        <div className="mt-0.5 font-mono text-[11px] font-medium text-[var(--accent)]">
+                          {project.massOrSize}
+                        </div>
+                      </div>
+                      <div className="px-3 py-2.5">
+                        <div className="font-mono text-[8.5px] tracking-[0.12em] text-[var(--muted)] uppercase">
+                          {t.projects.standardLabel}
+                        </div>
+                        <div className="mt-0.5 truncate font-mono text-[11px] font-medium text-[var(--ink)]">
+                          {project.standard}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Actions */}
+                    <div className="mt-4 flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setSelected(project)}
+                        className="inline-flex cursor-pointer items-center gap-2 border border-[var(--ink)] bg-[var(--ink)] px-4 py-2 font-mono text-[10px] font-medium tracking-[0.1em] text-[var(--bg)] uppercase transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
+                      >
+                        <span>{t.projects.inspectBtn}</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </button>
+
+                      {project.drawingPdfUrl && (
+                        <a
+                          href={project.drawingPdfUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 font-mono text-[10px] font-medium tracking-[0.1em] text-[var(--ink)] uppercase transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                        >
+                          <FileText className="h-3.5 w-3.5 text-[var(--stamp)]" />
+                          <span>{t.projects.drawingBtn}</span>
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </>
+              )}
             </article>
           );
         })}

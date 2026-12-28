@@ -1,6 +1,6 @@
 import type { LocalizedText } from "./i18n";
 
-export type ProjectCategory = "robotics" | "sheet-metal" | "thermal";
+export type ProjectCategory = "cnc" | "robotics" | "sheet-metal" | "thermal";
 export type ModelKind = "procedural-robot" | "procedural-cabinet" | "stl-mesh";
 
 export interface ProjectComponentNode {
@@ -29,7 +29,7 @@ export interface CadProject {
   code: string;
   assemblyFile: string;
   category: ProjectCategory;
-  modelKind: ModelKind;
+  modelKind?: ModelKind;
   stlUrl?: string;
   components: ProjectComponentNode[];
   year: string;
@@ -54,8 +54,157 @@ export interface CadProject {
 
 export const CAD_PROJECTS: CadProject[] = [
   {
-    id: "robot-arm-6dof-v2",
+    id: "rigid-3020-ci-cnc-mill",
     code: "CAD-01",
+    assemblyFile: "RIGID-3020-CI_Master.SLDASM",
+    category: "cnc",
+    components: [
+      { id: "sa01", partNo: "SA01", name: { en: "Base Frame (Fixed)", fr: "Bâti Fixe", de: "Grundrahmen (Fix)" }, material: "Cast Iron (CI)" },
+      { id: "sa02", partNo: "SA02", name: { en: "Y Table Unit", fr: "Unité Table Y", de: "Y-Tischeinheit" }, material: "T-Slot Cast Iron" },
+      { id: "sa03", partNo: "SA03", name: { en: "X Saddle Unit", fr: "Chariot X", de: "X-Schlitten" }, material: "Machined Steel" },
+      { id: "sa04", partNo: "SA04", name: { en: "Z Spindle Head", fr: "Tête Broche Z", de: "Z-Spindelkopf" }, material: "Steel / Al Clamp" },
+      { id: "rails", partNo: "10–12", name: { en: "HGR20 Linear Rails", fr: "Rails HGR20", de: "HGR20-Schienen" }, material: "Hardened Steel" },
+      { id: "screws", partNo: "14–16", name: { en: "SFU1605 Ballscrews", fr: "Vis à Billes SFU1605", de: "KGT SFU1605" }, material: "Bearing Steel" },
+      { id: "drives", partNo: "19", name: { en: "NEMA 23 Drives", fr: "Moteurs NEMA 23", de: "NEMA-23-Motoren" }, material: "Stepper / Anod." },
+      { id: "spindle", partNo: "21", name: { en: "2.2 kW ER20 Spindle", fr: "Broche 2,2 kW ER20", de: "2,2-kW-Spindel ER20" }, material: "Stainless / Cu" },
+    ],
+    year: "2026",
+    statusTag: "3-AXIS CNC MILL",
+    coverImage: "/media/cnc-rigid-3020-hero.webp",
+    coverVideo: "/media/cnc-rigid-3020-motion.mp4",
+    displayMode: "Motion Study · 1080p",
+    partsCount: "40 Parts · 4 Sub-Asm",
+    massOrSize: "Fixed-Bridge CI",
+    standard: "MMGS · Equations",
+    title: {
+      en: "RIGID-3020-CI 3-Axis Cast-Iron CNC Mill",
+      fr: "Fraiseuse CNC 3 Axes RIGID-3020-CI en Fonte",
+      de: "RIGID-3020-CI 3-Achs-CNC-Fräse (Gussrahmen)",
+    },
+    subtitle: {
+      en: "Fixed-bridge, moving-table CNC mill architecture with HGR20 guides, SFU1605 ballscrews & 2.2 kW ER20 spindle",
+      fr: "Architecture à pont fixe et table mobile avec rails HGR20, vis SFU1605 et broche ER20 2,2 kW",
+      de: "Steife Festportal-Bauweise mit beweglichem T-Nutentisch, HGR20-Führungen, SFU1605 & 2,2-kW-ER20-Spindel",
+    },
+    summary: {
+      en: "Modular, equation-driven SolidWorks 2026 master assembly comprising 4 sub-assemblies and 40 part files. Designed around a rigid fixed-bridge cast-iron layout, HGR20 linear guides, SFU1605 ballscrews, rear-mounted Y-axis drive, and a validated 3-axis pocket toolpath motion study.",
+      fr: "Assemblage maître modulaire SolidWorks 2026 piloté par équations (4 sous-assemblages, 40 pièces). Architecture fonte à pont fixe avec guidages HGR20, vis à billes SFU1605, moteur Y arrière et étude de mouvement 3 axes validée.",
+      de: "Modulare, gleichungsgesteuerte SolidWorks-2026-Hauptbaugruppe aus 4 Unterbaugruppen und 40 Einzelteilen. Mit Festportal-Gussrahmen, HGR20-Linearführungen, SFU1605-Kugelgewindetrieben, rückseitigem Y-Antrieb und 3-Achs-Bewegungsstudie.",
+    },
+    challenge: {
+      en: "Maximize structural stiffness in a compact 3-axis mill concept by choosing a fixed-bridge / moving-table topology instead of a lighter moving gantry — organized into four fully defined sub-assemblies driven by global Equations for rapid scaling and downstream detailing.",
+      fr: "Maximiser la rigidité structurelle d'une fraiseuse 3 axes compacte grâce à une architecture à pont fixe / table mobile plutôt qu'un portique mobile, organisée en 4 sous-assemblages totalement contraints et pilotés par équations.",
+      de: "Maximale Struktursteifigkeit in einer kompakten 3-Achs-Fräse durch eine Festportal-/Kreuztisch-Topologie statt eines beweglichen Portals — sauber gegliedert in 4 vollständig definierte Unterbaugruppen mit globalen Gleichungen.",
+    },
+    dfmHighlights: {
+      en: [
+        "4 modular, fully defined sub-assemblies (SA01_Base_Frame, SA02_Y_Table_Unit, SA03_X_Saddle_Unit, SA04_Z_Spindle_Head) across 40 .SLDPRT files",
+        "Linear motion: HGR20 rails (480 mm, 490 mm, 290 mm) paired with HGH20CA carriage blocks",
+        "Transmission: SFU1605 ballscrews on X/Y/Z with BK12 fixed / BF12 floating support blocks and D25L30 jaw couplings",
+        "Drive & spindle: NEMA 23 steppers on all 3 axes (rear-mounted Y drive) and a 2200W (2.2 kW) ER20 spindle with dedicated split clamp",
+        "Structural hardware: Cast-iron bed/columns/bridge, T-slot table, M12 leveling feet, M10×35 and M8×30 SHCS fasteners; Phase 2 planned for CNC vise workholding, ISO 128 drawings & FEA stiffness check",
+      ],
+      fr: [
+        "4 sous-assemblages modulaires totalement contraints (SA01_Base_Frame à SA04_Z_Spindle_Head) totalisant 40 fichiers .SLDPRT",
+        "Guidage linéaire : rails HGR20 (480 mm, 490 mm, 290 mm) avec chariots HGH20CA",
+        "Transmission : vis à billes SFU1605 sur X/Y/Z, paliers BK12 fixe / BF12 libre et accouplements à mâchoires D25L30",
+        "Motorisation & broche : moteurs NEMA 23 (moteur Y arrière) et broche 2200W (2,2 kW) ER20 avec collier fendu dédié",
+        "Quincaillerie & suite : bâti fonte, table rainurée en T, pieds M12, vis CHC M10×35 et M8×30 ; Phase 2 prévue : étau CNC, plans ISO 128 et calcul FEA",
+      ],
+      de: [
+        "4 modulare, vollständig definierte Unterbaugruppen (SA01_Base_Frame bis SA04_Z_Spindle_Head) mit 40 .SLDPRT-Dateien",
+        "Linearführung: HGR20-Schienen (480 mm, 490 mm, 290 mm) gepaart mit HGH20CA-Wagen",
+        "Antriebsstrang: SFU1605-Kugelgewindetriebe (X/Y/Z), BK12-Fest-/BF12-Loslager und D25L30-Klauenkupplungen",
+        "Antrieb & Spindel: NEMA-23-Schrittmotoren (Y-Motor hinten) und 2200W (2,2 kW) ER20-Spindel mit Klemmblock",
+        "Aufbau & Ausblick: Gussrahmen, T-Nutentisch, M12-Stellfüße, Zylinderschrauben M10×35 & M8×30; Phase 2: CNC-Schraubstock, ISO-128-Zeichnungen & FEA",
+      ],
+    },
+    deliverables: {
+      en: [
+        "RIGID-3020-CI_Master.SLDASM + 4 modular sub-assemblies",
+        "40 parametric .SLDPRT part files (incl. COTS motion hardware)",
+        "1080×1080 H.264 3-axis Motion Study showcase video",
+        "Orthographic Front/Right elevations & full-envelope stills",
+      ],
+      fr: [
+        "RIGID-3020-CI_Master.SLDASM + 4 sous-assemblages modulaires",
+        "40 fichiers pièces .SLDPRT paramétriques",
+        "Vidéo Motion Study 3 axes H.264 1080×1080",
+        "Planches orthographiques Face/Droite et vues d'enveloppe",
+      ],
+      de: [
+        "RIGID-3020-CI_Master.SLDASM + 4 modulare Unterbaugruppen",
+        "40 parametrische .SLDPRT-Bauteildateien",
+        "1080×1080 H.264-3-Achs-Bewegungsstudien-Video",
+        "Orthografische Front-/Seitenansichten & Hüllkurvenbilder",
+      ],
+    },
+    specs: [
+      { label: { en: "Architecture", fr: "Architecture", de: "Bauart" }, value: "Fixed-Bridge · Moving Table" },
+      { label: { en: "Assembly Structure", fr: "Structure", de: "Struktur" }, value: "4 Sub-Asm · 40 .SLDPRT" },
+      { label: { en: "Linear Guides", fr: "Guidage linéaire", de: "Linearführungen" }, value: "HGR20 (480 / 490 / 290 mm)" },
+      { label: { en: "Transmission", fr: "Transmission", de: "Antriebsstrang" }, value: "SFU1605 · BK12/BF12 · D25L30" },
+      { label: { en: "Drives & Spindle", fr: "Moteurs & broche", de: "Antriebe & Spindel" }, value: "NEMA 23 · 2.2 kW ER20" },
+      { label: { en: "Fastening & Feet", fr: "Fixations & appuis", de: "Befestigung & Füße" }, value: "M12 Feet · M10×35 / M8×30 SHCS" },
+    ],
+    tags: ["SolidWorks 2026", "CNC Mill", "Fixed-Bridge", "HGR20 / SFU1605", "Motion Study"],
+    media: [
+      {
+        type: "video",
+        src: "/media/cnc-rigid-3020-motion.mp4",
+        poster: "/media/cnc-rigid-3020-hero.webp",
+        badge: { en: "1080×1080 · Motion Study", fr: "1080×1080 · Cinématique", de: "1080×1080 · Bewegung" },
+        caption: {
+          en: "Centered 1080×1080 3-axis SolidWorks motion study validating pocket toolpath travel inside the master assembly.",
+          fr: "Étude cinématique SolidWorks 3 axes (1080×1080) validant le parcours poche dans l'assemblage maître.",
+          de: "Zentrierte 1080×1080 3-Achs-Bewegungsstudie zur Prüfung des Taschen-Verfahrwegs in der Hauptbaugruppe.",
+        },
+      },
+      {
+        type: "image",
+        src: "/media/cnc-rigid-3020-hero.webp",
+        badge: { en: "Hero Machining Pose", fr: "Vue Isométrique", de: "Hero-Isometrie" },
+        caption: {
+          en: "Isometric studio view showing the 2.2 kW ER20 spindle engaging the workpiece pocket over the T-slot table.",
+          fr: "Vue isométrique montrant la broche ER20 2,2 kW engagée dans la poche au-dessus de la table en T.",
+          de: "Isometrische Studioansicht der 2,2-kW-ER20-Spindel über dem T-Nutentisch.",
+        },
+      },
+      {
+        type: "image",
+        src: "/media/cnc-rigid-3020-ortho.webp",
+        badge: { en: "Front & Right Elevations", fr: "Vues Face & Droite", de: "Front- & Seitenansicht" },
+        caption: {
+          en: "Orthographic front and right elevations highlighting the rigid bridge column, rear-mounted Y motor, and leveling feet.",
+          fr: "Vues orthographiques de face et de droite illustrant la colonne rigide, le moteur Y arrière et les pieds M12.",
+          de: "Orthografische Front- und Seitenansicht mit Portalständer, hinterem Y-Motor und M12-Stellfüßen.",
+        },
+      },
+      {
+        type: "image",
+        src: "/media/cnc-rigid-3020-tree.webp",
+        badge: { en: "Feature Tree & Equations", fr: "Arbre & Équations", de: "Feature-Baum" },
+        caption: {
+          en: "Modular SolidWorks FeatureManager tree showing Equations, fixed SA01_Base_Frame, SA02–SA04, and Mates.",
+          fr: "Arbre SolidWorks affichant les équations globales, SA01_Base_Frame fixe, SA02–SA04 et les contraintes.",
+          de: "Modularer SolidWorks-FeatureManager mit Gleichungen, fixiertem SA01_Base_Frame, SA02–SA04 und Verknüpfungen.",
+        },
+      },
+      {
+        type: "image",
+        src: "/media/cnc-rigid-3020-envelope.webp",
+        badge: { en: "Full Envelope Pose", fr: "Enveloppe Complète", de: "Verfahrbereich" },
+        caption: {
+          en: "Opposite travel extreme confirming linear rail clearance across the T-slot table and cast-iron bed.",
+          fr: "Fin de course opposée confirmant le dégagement des rails linéaires sur la table en T et le bâti.",
+          de: "Gegenüberliegende Endlage zur Prüfung der Linearführungs-Freigängigkeit auf Tisch und Bett.",
+        },
+      },
+    ],
+  },
+  {
+    id: "robot-arm-6dof-v2",
+    code: "CAD-02",
     assemblyFile: "RobotArm_6DOF_v2.SLDASM",
     category: "robotics",
     modelKind: "procedural-robot",
@@ -205,7 +354,7 @@ export const CAD_PROJECTS: CadProject[] = [
   },
   {
     id: "ip65-control-cabinet",
-    code: "CAD-02",
+    code: "CAD-03",
     assemblyFile: "ECC-000-ASM.SLDASM",
     category: "sheet-metal",
     modelKind: "procedural-cabinet",
@@ -353,7 +502,7 @@ export const CAD_PROJECTS: CadProject[] = [
   },
   {
     id: "stirling-gamma-horizontal",
-    code: "CAD-03",
+    code: "CAD-04",
     assemblyFile: "GammaStirling_Horizontal.SLDASM",
     category: "thermal",
     modelKind: "stl-mesh",
@@ -495,7 +644,7 @@ export const CAD_PROJECTS: CadProject[] = [
   },
   {
     id: "stirling-gamma-ltype",
-    code: "CAD-04",
+    code: "CAD-05",
     assemblyFile: "Assemblage_Moteur_Stirling.SLDASM",
     category: "thermal",
     modelKind: "stl-mesh",

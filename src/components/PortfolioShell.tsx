@@ -1,14 +1,14 @@
 "use client";
 
 import React from "react";
-import { HeroSection3D } from "./HeroSection3D";
+import { HeroSection } from "./HeroSection";
 import { ProjectsSection } from "./ProjectsSection";
 import { ShopFloorLab } from "./ShopFloorLab";
 
 export function PortfolioShell() {
   return (
     <>
-      <HeroSection3D />
+      <HeroSection />
       <ProjectsSection />
       <ShopFloorLab />
     </>

@@ -11,10 +11,10 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
-const STORAGE_KEY = "zbd_cad_theme";
+const STORAGE_KEY = "zbd_cad_theme_v2";
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<PortfolioTheme>("light");
+  const [theme, setThemeState] = useState<PortfolioTheme>("dark");
 
   useEffect(() => {
     try {
@@ -27,7 +27,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Ignore storage access errors
     }
-    document.documentElement.dataset.theme = "light";
+    document.documentElement.dataset.theme = "dark";
   }, []);
 
   useEffect(() => {

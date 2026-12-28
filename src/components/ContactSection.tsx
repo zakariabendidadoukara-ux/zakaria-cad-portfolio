@@ -240,7 +240,7 @@ export function ContactSection() {
           <div className="mt-9 grid gap-3 sm:grid-cols-2">
             <a
               href={mailtoHref}
-              className="inline-flex items-center justify-center gap-2 border border-[var(--ink)] bg-[var(--ink)] px-5 py-3 font-mono text-[10.5px] font-medium tracking-[0.1em] text-[var(--bg)] uppercase transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white"
+              className="inline-flex items-center justify-center gap-2 border border-[var(--ink)] bg-[var(--ink)] px-5 py-3 font-mono text-[10.5px] font-medium tracking-[0.1em] text-[var(--bg)] uppercase transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
             >
               <span>{t.contact.form.sendEmail}</span>
               <ArrowUpRight className="h-3.5 w-3.5" />

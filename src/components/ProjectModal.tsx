@@ -165,7 +165,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             >
               {/* Main Media / Live 3D Viewer */}
               <div className="overflow-hidden border border-[var(--border)] bg-[var(--elevated)]">
-                {show3D ? (
+                {show3D && project.modelKind ? (
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface)] px-3 py-2">
                       <div className="flex flex-wrap items-center border border-[var(--border)] bg-[var(--bg)]">
@@ -189,7 +189,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                             onClick={() => setShaderMode(sh.id)}
                             className={`inline-flex cursor-pointer items-center gap-1 border-r border-[var(--border)] px-3 py-1 font-mono text-[10px] font-medium uppercase transition-colors last:border-r-0 ${
                               shaderMode === sh.id
-                                ? "bg-[var(--accent)] text-white"
+                                ? "bg-[var(--accent)] text-[var(--accent-ink)]"
                                 : "text-[var(--muted)] hover:text-[var(--ink)]"
                             }`}
                           >
@@ -348,18 +348,20 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
 
               {/* Media Switcher Tabs */}
               <div className="mt-4 flex flex-wrap gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setShow3D(true)}
-                  className={`inline-flex cursor-pointer items-center gap-1.5 border px-3.5 py-1.5 font-mono text-[10px] font-medium tracking-[0.08em] uppercase transition-colors ${
-                    show3D
-                      ? "border-[var(--accent)] bg-[var(--accent)] text-white"
-                      : "border-[var(--accent)]/50 bg-[var(--accent-soft)] text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white"
-                  }`}
-                >
-                  <Box className="h-3.5 w-3.5" />
-                  <span>{t.workstation.viewModes.live3d}</span>
-                </button>
+                {project.modelKind && (
+                  <button
+                    type="button"
+                    onClick={() => setShow3D(true)}
+                    className={`inline-flex cursor-pointer items-center gap-1.5 border px-3.5 py-1.5 font-mono text-[10px] font-medium tracking-[0.08em] uppercase transition-colors ${
+                      show3D
+                        ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]"
+                        : "border-[var(--accent)]/50 bg-[var(--accent-soft)] text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
+                    }`}
+                  >
+                    <Box className="h-3.5 w-3.5" />
+                    <span>{t.workstation.viewModes.live3d}</span>
+                  </button>
+                )}
 
                 {project.media.map((m, idx) => {
                   const active = !show3D && idx === activeIndex;
@@ -463,7 +465,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                         href={project.drawingPdfUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-2 border border-[var(--ink)] bg-[var(--ink)] px-4 py-2.5 font-mono text-[10.5px] font-medium tracking-[0.1em] text-[var(--bg)] uppercase transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white"
+                        className="inline-flex items-center justify-center gap-2 border border-[var(--ink)] bg-[var(--ink)] px-4 py-2.5 font-mono text-[10.5px] font-medium tracking-[0.1em] text-[var(--bg)] uppercase transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
                       >
                         <FileText className="h-3.5 w-3.5" />
                         <span>{t.projects.modal.openDrawing}</span>
