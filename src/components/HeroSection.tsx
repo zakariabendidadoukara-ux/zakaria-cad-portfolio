@@ -87,36 +87,39 @@ export function HeroSection() {
         <img
           src="/images/hero-bg.jpg"
           alt="Mechanical engineering workstation showing a 3D gearbox CAD assembly, precision gears, blueprints, caliper, and safety helmet"
-          className="hero-ambient-motion h-full w-full object-cover object-[60%_center]"
-        />
-        {/* Soft seam feather blending the 72% left edge seamlessly into #0a0a0a */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-y-0 left-0 hidden w-1/3 bg-gradient-to-r from-[#0a0a0a] via-[#0a0a0a]/80 to-transparent lg:block"
+          className="hero-ambient-motion h-full w-full object-cover object-[58%_center] brightness-[1.15] contrast-[1.06]"
         />
       </div>
 
-      {/* Left edge fade (Desktop) */}
+      {/* Left edge fade (Desktop): solid under left copy, 0% over laptop/gears */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-[#0a0a0a] via-[#0a0a0a]/85 to-transparent lg:block"
+        className="pointer-events-none absolute inset-0 hidden lg:block"
+        style={{
+          background:
+            "linear-gradient(to right, #0a0a0a 0%, #0a0a0a 25%, rgba(10,10,10,0.78) 36%, rgba(10,10,10,0.2) 46%, rgba(10,10,10,0) 55%)",
+        }}
       />
 
       {/* Mobile readability overlay */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-black/75 lg:bg-transparent"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0a0a0a]/45 via-[#0a0a0a]/55 to-[#0a0a0a]/90 lg:hidden"
       />
 
       {/* Bottom edge fade into the next section */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-transparent to-[#0a0a0a]/40"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(to top, #0a0a0a 0%, rgba(10,10,10,0.35) 12%, rgba(10,10,10,0) 26%)",
+        }}
       />
 
       {/* Left-Aligned Content Column */}
       <div className="relative z-10 mx-auto flex w-full max-w-[1440px] px-4 py-20 sm:px-6 lg:py-24 xl:px-10">
-        <div className="w-full max-w-2xl lg:max-w-[560px] xl:max-w-2xl">
+        <div className="w-full max-w-xl lg:max-w-[520px] xl:max-w-[580px]">
           {/* Top Eyebrow Tag */}
           <p className="mb-6 flex items-center gap-3 font-mono text-[11px] font-medium tracking-widest text-[#D4AF37] uppercase sm:text-xs">
             <span
